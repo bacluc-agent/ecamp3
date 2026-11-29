@@ -123,7 +123,7 @@
           "explanation": "Questa azione non può essere annullata. Il periodo, i suoi inserimenti nel programma e le sue voci di materiale verranno eliminati.",
           "label": "Digita \"{periodDescription}\" per confermare."
         },
-        "deleteWarning": "Volete davvero cancellarlo?",
+        "deleteWarning": "Volete davvero cancellarlo il periodo \"{periodDescription}\"?",
         "lastPeriodNotDeletable": "L'ultimo periodo non è cancellabile.",
         "movePeriod": "Periodo di spostamento",
         "periodChangeEnd": "Aggiungi/rimuovi giorni alla fine",

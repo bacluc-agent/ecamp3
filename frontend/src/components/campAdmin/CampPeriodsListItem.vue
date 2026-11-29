@@ -106,18 +106,19 @@ Displays a single period as a list item including controls to edit and delete it
               {{ $t('components.campAdmin.campPeriodsListItem.lastPeriodNotDeletable') }}
             </div>
             <div v-else>
-              {{ $t('components.campAdmin.campPeriodsListItem.deleteWarning') }} <br />
-              <ul>
-                <li>
-                  {{ period.description }}
-                </li>
-              </ul>
-              <p class="text-body-1">
+              <p class="text-body-1 mb-4">
+                {{
+                  $t('components.campAdmin.campPeriodsListItem.deleteWarning', {
+                    periodDescription: period.description,
+                  })
+                }}
+              </p>
+              <p class="text-body-1 mb-4">
                 {{
                   $t('components.campAdmin.campPeriodsListItem.deletePeriod.explanation')
                 }}
               </p>
-              <p class="text-body-1">
+              <p class="text-body-1 mb-4">
                 {{
                   $t(
                     'components.campAdmin.campPeriodsListItem.scheduleEntriesWarning',
@@ -184,4 +185,12 @@ export default {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.delete-dialog-text p {
+  margin-bottom: 12px;
+}
+
+.delete-dialog-text p:last-child {
+  margin-bottom: 0;
+}
+</style>

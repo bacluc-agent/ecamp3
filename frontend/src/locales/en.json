@@ -135,7 +135,7 @@
           "explanation": "This action cannot be undone. This will delete the period, its schedule entries and material items.",
           "label": "Please type \"{periodDescription}\" to confirm."
         },
-        "deleteWarning": "Do you really want to delete this period?",
+        "deleteWarning": "Do you really want to delete the period \"{periodDescription}\"?",
         "lastPeriodNotDeletable": "Last period is not deletable.",
         "movePeriod": "Move period",
         "periodChangeEnd": "Add/remove days at end",
