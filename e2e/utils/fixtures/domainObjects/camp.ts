@@ -11,7 +11,7 @@ import { CampListPage } from '@/utils/fixtures/pageObjects/campListPage'
 import { PeriodList } from '@/utils/fixtures/pageObjects/camp/admin/periodList'
 import { CampProgram } from '@/utils/fixtures/pageObjects/camp/program'
 
-type CampPrototype = 'empty' | string
+type CampPrototype = 'Keine Vorlage' | 'J+S Lager ab 2027' | string
 
 export type CampFixtureType = {
   campRegistry: CampRegistry
