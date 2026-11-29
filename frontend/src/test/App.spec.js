@@ -55,7 +55,7 @@ describe('App footer height observer', () => {
     const measured = measurements
     wrapper.unmount()
 
-    expect(measured).toBeLessThanOrEqual(MEASUREMENT_CAP)
+    expect(measured).toBeLessThanOrEqual(5)
   })
 
   it('re-measures when a descendant footer gets its inline style re-patched', async () => {
