@@ -12,7 +12,7 @@ test('makes deleting a period require an exact description', async ({
   createCamp,
   runId,
 }) => {
-  const camp = await createCamp('Keine Vorlage')
+  const camp = await createCamp('J+S Lager ab 2027')
   const periods = camp.periodList
   const secondPeriod = `Second period ${runId}`
   const thirdPeriod = `Third period ${runId}`
@@ -42,13 +42,9 @@ test('makes deleting a period require an exact description', async ({
   await periods.expectHidden(secondPeriod)
 
   await periods.create(thirdPeriod, daysFromNow(20), daysFromNow(22))
-  // Activities need a category, so create one before adding them
-  const activitySettings = camp.campActivitySettings
-  await activitySettings.goTo()
-  const categoryDialog = await activitySettings.openCreateCategoryDialog()
-  await categoryDialog.fillForm('AC', `Category ${runId}`)
-  await categoryDialog.submit()
+
   await camp.program(thirdPeriod).goto()
+
   await camp.program(thirdPeriod).createActivity(`Activity one ${runId}`)
   await camp.program(thirdPeriod).createActivity(`Activity two ${runId}`)
 

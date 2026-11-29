@@ -25,7 +25,6 @@ export class CampProgram {
     await this._page.locator('.fab--bottom_nav').click()
     const dialog = this._page.locator('.v-overlay--active')
     await dialog.getByLabel('Titel').fill(title)
-    // The category field is only shown when the camp has categories
     const categorySelect = dialog
       .getByRole('combobox')
       .filter({ hasText: 'Block-Kategorie' })
