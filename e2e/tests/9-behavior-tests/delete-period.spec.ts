@@ -19,9 +19,7 @@ test('makes deleting a period require an exact description', async ({
 
   await periods.goto()
   const onlyPeriod = await periods.onlyPeriodDescription()
-  const lastPeriodDialog = await periods.openDelete(onlyPeriod, {
-    waitForPrompt: false,
-  })
+  const lastPeriodDialog = await periods.openLastPeriodDelete(onlyPeriod)
   await expect(lastPeriodDialog.lastPeriodWarning).toBeVisible()
   await expect(lastPeriodDialog.deleteButton).toBeDisabled()
   await lastPeriodDialog.close()
@@ -33,13 +31,14 @@ test('makes deleting a period require an exact description', async ({
   await deleteDialog.fillPrompt('wrong')
   await expect(deleteDialog.deleteButton).toBeDisabled()
   await deleteDialog.close()
+
   const reopenedDialog = await periods.openDelete(secondPeriod)
   await expect(reopenedDialog.promptInput).toHaveValue('')
   await expect(reopenedDialog.deleteButton).toBeDisabled()
   await reopenedDialog.fillPrompt(secondPeriod)
   await expect(reopenedDialog.deleteButton).toBeEnabled()
   await reopenedDialog.submit()
-  await periods.expectHidden(secondPeriod)
+  await periods.expectNotToExist(secondPeriod)
 
   await periods.create(thirdPeriod, daysFromNow(20), daysFromNow(22))
 
@@ -59,7 +58,7 @@ test('makes deleting a period require an exact description', async ({
   await populatedDeleteDialog.fillPrompt(thirdPeriod)
   await expect(populatedDeleteDialog.deleteButton).toBeEnabled()
   await populatedDeleteDialog.submit()
-  await periods.expectHidden(thirdPeriod)
+  await periods.expectNotToExist(thirdPeriod)
 
   await camp.delete()
 })
