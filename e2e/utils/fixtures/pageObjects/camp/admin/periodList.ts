@@ -2,6 +2,25 @@ import { expect, Locator, Page } from '@playwright/test'
 import { boxedStep } from '@/utils/decorators/boxedStep'
 import { DialogDeletePeriod } from '@/utils/fixtures/pageObjects/camp/admin/dialogDeletePeriod'
 
+class PeriodListItem {
+  constructor(
+    private readonly _actionsMenuButton: Locator,
+    private readonly _deleteMenuItem: Locator
+  ) {}
+
+  @boxedStep
+  async openActionsMenu() {
+    await this._actionsMenuButton.click()
+    return this
+  }
+
+  @boxedStep
+  async chooseDelete() {
+    await this._deleteMenuItem.click()
+    return this
+  }
+}
+
 export class PeriodList {
   constructor(
     private readonly _page: Page,
@@ -23,6 +42,14 @@ export class PeriodList {
 
   private period(description: string) {
     return this._contentGroup.getByRole('listitem').filter({ hasText: description })
+  }
+
+  private item(description: string) {
+    const period = this.period(description)
+    return new PeriodListItem(
+      period.getByRole('button').filter({ has: period.locator('.mdi-dots-vertical') }),
+      this._page.locator('.v-overlay--active').getByText('Löschen', { exact: true })
+    )
   }
 
   @boxedStep
@@ -49,20 +76,24 @@ export class PeriodList {
   }
 
   @boxedStep
-  async openDelete(description: string, { waitForPrompt = true } = {}) {
-    const item = this.period(description)
-    await item.getByRole('button').click()
-    await this._page
-      .locator('.v-overlay--active')
-      .getByText('Löschen', { exact: true })
-      .click()
-    const dialog = new DialogDeletePeriod(this._page)
-    if (waitForPrompt) {
-      await dialog.loaded()
-    } else {
-      await expect(dialog.deleteButton).toBeVisible()
-    }
+  async openDelete(description: string) {
+    const dialog = await this.openDeleteDialog(description)
+    await dialog.loaded()
     return dialog
+  }
+
+  @boxedStep
+  async openLastPeriodDelete(description: string) {
+    const dialog = await this.openDeleteDialog(description)
+    await expect(dialog.deleteButton).toBeVisible()
+    return dialog
+  }
+
+  private async openDeleteDialog(description: string) {
+    const item = this.item(description)
+    await item.openActionsMenu()
+    await item.chooseDelete()
+    return new DialogDeletePeriod(this._page)
   }
 
   async expectVisible(description: string) {
@@ -70,8 +101,8 @@ export class PeriodList {
     return this
   }
 
-  async expectHidden(description: string) {
-    await expect(this.period(description)).toBeHidden()
+  async expectNotToExist(description: string) {
+    await expect(this.period(description)).toHaveCount(0)
     return this
   }
 }
