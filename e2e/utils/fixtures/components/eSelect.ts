@@ -9,7 +9,9 @@ export class ESelect {
       .page()
       .locator('.v-overlay--active:not(.v-dialog)'),
     private readonly _activator = _locator.locator('input[aria-expanded]'),
-    private readonly _page = _locator.page()
+    private readonly _page = _locator.page(),
+    private readonly _option = (value: string) =>
+      _page.getByRole('option', { name: value, exact: true })
   ) {}
 
   @boxedStep
@@ -21,7 +23,7 @@ export class ESelect {
 
   @boxedStep
   async select(value: string) {
-    const option = this._page.getByRole('option', { name: value, exact: true })
+    const option = this._option(value)
     await expect(option).toBeVisible()
     await option.click()
     await expect(this._activator).toHaveAttribute('aria-expanded', 'false')
