@@ -47,7 +47,9 @@ export class PeriodList {
   private item(description: string) {
     const period = this.period(description)
     return new PeriodListItem(
-      period.getByRole('button').filter({ has: period.locator('.mdi-dots-vertical') }),
+      period
+        .getByRole('button')
+        .filter({ has: this._page.locator('.mdi-dots-vertical') }),
       this._page.locator('.v-overlay--active').getByText('Löschen', { exact: true })
     )
   }
