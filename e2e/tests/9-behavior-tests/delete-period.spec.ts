@@ -1,13 +1,6 @@
 import { expect } from '@playwright/test'
 import { test } from '@/utils/etest'
 
-// The camp is created with a period for tomorrow, so use later dates to avoid an overlap error.
-const daysFromNow = (days: number) => {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date
-}
-
 test('makes deleting a period require an exact description', async ({
   createCamp,
   runId,
@@ -24,7 +17,7 @@ test('makes deleting a period require an exact description', async ({
   await expect(lastPeriodDialog.deleteButton).toBeDisabled()
   await lastPeriodDialog.close()
 
-  await periods.create(secondPeriod, daysFromNow(10), daysFromNow(12))
+  await periods.create(secondPeriod, new Date(2027, 1, 1), new Date(2027, 1, 3))
   const deleteDialog = await periods.openDelete(secondPeriod)
   await expect(deleteDialog.scheduleEntryWarning).toContainText('keine Zeitplaneinträge')
   await expect(deleteDialog.deleteButton).toBeDisabled()
@@ -40,7 +33,7 @@ test('makes deleting a period require an exact description', async ({
   await reopenedDialog.submit()
   await periods.expectNotToExist(secondPeriod)
 
-  await periods.create(thirdPeriod, daysFromNow(20), daysFromNow(22))
+  await periods.create(thirdPeriod, new Date(2027, 2, 1), new Date(2027, 2, 3))
 
   await camp.program(thirdPeriod).goto()
 
