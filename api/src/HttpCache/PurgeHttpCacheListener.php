@@ -209,20 +209,20 @@ final readonly class PurgeHttpCacheListener {
         if ($this->canGenerateIri($operation, $entity)) {
             try {
                 $iri = $this->iriConverter->getIriFromResource($entity, UrlGeneratorInterface::ABS_PATH, $operation);
-            } catch (NoSuchPropertyException|RuntimeException) { // @phpstan-ignore catch.neverThrown
+            } catch (InvalidArgumentException|NoSuchPropertyException|RuntimeException) { // @phpstan-ignore catch.neverThrown
                 // Thrown for cases where uri parameters cannot be determined automatically
                 // (for example for the following route '/content_node/checklist_nodes/{checklistNodeId}/checklist_items{._format}')
-                // api-platform wraps NoSuchPropertyException in RuntimeException when it cannot retrieve identifiers
+                // api-platform wraps identifier extraction failures in RuntimeException or InvalidArgumentException
                 // if such routes should be cached, custom logic is needed to purge the correct IRIs
             }
         }
         if ($oldEntity && $this->canGenerateIri($operation, $oldEntity)) {
             try {
                 $oldIri = $this->iriConverter->getIriFromResource($oldEntity, UrlGeneratorInterface::ABS_PATH, $operation);
-            } catch (NoSuchPropertyException|RuntimeException) { // @phpstan-ignore catch.neverThrown
+            } catch (InvalidArgumentException|NoSuchPropertyException|RuntimeException) { // @phpstan-ignore catch.neverThrown
                 // Thrown for cases where uri parameters cannot be determined automatically
                 // (for example for the following route '/content_node/checklist_nodes/{checklistNodeId}/checklist_items{._format}')
-                // api-platform wraps NoSuchPropertyException in RuntimeException when it cannot retrieve identifiers
+                // api-platform wraps identifier extraction failures in RuntimeException or InvalidArgumentException
                 // if such routes should be cached, custom logic is needed to purge the correct IRIs
             }
         }
