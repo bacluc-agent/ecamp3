@@ -2,6 +2,14 @@ import { expect, Locator, Page } from '@playwright/test'
 import { boxedStep } from '@/utils/decorators/boxedStep'
 import { DialogDeletePeriod } from '@/utils/fixtures/pageObjects/camp/admin/dialogDeletePeriod'
 
+const pad2 = (value: number) => String(value).padStart(2, '0')
+
+const unpaddedDate = (date: Date) =>
+  `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`
+
+const paddedDate = (date: Date) =>
+  `${pad2(date.getDate())}.${pad2(date.getMonth() + 1)}.${date.getFullYear()}`
+
 class PeriodListItem {
   constructor(
     private readonly _actionsMenuButton: Locator,
@@ -66,12 +74,11 @@ export class PeriodList {
     await this._createButton.click()
     const dialog = this._page.locator('.v-overlay--active')
     await dialog.getByLabel('Beschreibung').fill(description)
-    await dialog.getByLabel('Von').fill(start.toLocaleDateString('de-CH'))
-    await dialog.getByLabel('Bis').fill(end.toLocaleDateString('de-CH'))
-    await expect(dialog.getByLabel('Von')).toHaveValue(start.toLocaleDateString('de-CH'))
-    await expect(dialog.getByLabel('Bis')).toHaveValue(end.toLocaleDateString('de-CH'))
-    // BasePicker debounces parsing by 500ms; wait before submitting so dates are not empty.
-    await this._page.waitForTimeout(600)
+    await dialog.getByLabel('Von').fill(unpaddedDate(start))
+    await dialog.getByLabel('Bis').fill(unpaddedDate(end))
+    // Typing unpadded makes the debounced parse reformat the field to DD.MM.YYYY.
+    await expect(dialog.getByLabel('Von')).toHaveValue(paddedDate(start))
+    await expect(dialog.getByLabel('Bis')).toHaveValue(paddedDate(end))
     await dialog.getByRole('button', { name: /Erstellen/i }).click()
     await expect(this.period(description)).toBeVisible()
     return this
