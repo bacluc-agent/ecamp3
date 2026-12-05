@@ -1,0 +1,151 @@
+name: Verify cleanup delete-env guard (scratch)
+
+# Scratch-only harness for the delete-env guard added in deployment-pr-cleanup.yml.
+# Dispatched manually; cluster-dependent steps are stubbed. The parity step below
+# fails this job if the two copied blocks drift from the shipped workflow.
+# Ref bacluc-agent/agent-todo#415
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Prepare probe environment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create environment pr999998 with REPO_ACCESS_TOKEN
+        env:
+          token: ${{ secrets.REPO_ACCESS_TOKEN }}
+        run: |
+          status=$(curl -s -o /tmp/response -w '%{http_code}' -X PUT \
+            -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/pr999998" \
+            -d '{"wait_timer": 0, "can_approve_to_deploy": false}')
+          echo "PUT /repos/$GITHUB_REPOSITORY/environments/pr999998 -> HTTP $status"
+          cat /tmp/response
+          if [ "$status" != "200" ] && [ "$status" != "201" ]; then
+            echo "::error::REPO_ACCESS_TOKEN cannot manage environments (HTTP $status); this harness cannot prove the guard"
+            exit 1
+          fi
+
+      - name: Confirm leg setups
+        env:
+          token: ${{ secrets.REPO_ACCESS_TOKEN }}
+        run: |
+          probe() {
+            curl -s -o /dev/null -w '%{http_code}' \
+              -H "Authorization: Bearer $token" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/$1"
+          }
+          a=$(probe pr999998)
+          b=$(probe pr-nonexistent-999999)
+          echo "GET pr999998 -> HTTP $a (expect 200); GET pr-nonexistent-999999 -> HTTP $b (expect 404)"
+          [ "$a" = "200" ] && [ "$b" = "404" ]
+
+  guarded-delete:
+    name: Uninstall old deployment (scratch ${{ matrix.deployment-name }})
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        deployment-name: [pr999998, pr-nonexistent-999999]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Assert shipped step blocks match this harness
+        run: |
+          extract() {
+            awk -v header="      - name: $2" '
+              $0 == header { capture = 1; print; next }
+              capture && /^      - name: / { capture = 0 }
+              capture { print }
+            ' "$1"
+          }
+          shipped=".github/workflows/deployment-pr-cleanup.yml"
+          harness=".github/workflows/verify-cleanup-env-guard.yml"
+          failed=0
+          for step in \
+            "Check if the GitHub environment still exists" \
+            "Remove GitHub deployment"; do
+            if ! diff -u \
+              <(extract "$shipped" "$step") \
+              <(extract "$harness" "$step"); then
+              echo "::error::harness block differs from shipped code for step: $step"
+              failed=1
+            fi
+          done
+          if [ "$failed" = "0" ]; then
+            echo "Parity OK: guard and delete-env blocks are byte-identical to deployment-pr-cleanup.yml"
+          else
+            exit 1
+          fi
+
+      - name: Uninstall helm release
+        run: |
+          echo "[stub] would run: helm delete ecamp3-${{ matrix.deployment-name }}"
+
+      - name: Check if the GitHub environment still exists
+        id: env-exists
+        env:
+          token: ${{ secrets.REPO_ACCESS_TOKEN }}
+          deployment: ${{ matrix.deployment-name }}
+        run: |
+          # delete-env fails the job with a 404 when the environment was already removed.
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/$deployment")
+          if [ "$status" = "404" ]; then
+            echo "Environment '$deployment' already gone; skipping delete-env."
+            echo "exists=false" >> $GITHUB_OUTPUT
+          else
+            echo "Environment '$deployment' probe returned HTTP $status; running delete-env."
+            echo "exists=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Remove GitHub deployment
+        if: steps.env-exists.outputs.exists == 'true'
+        uses: bobheadxi/deployments@v1.5.0
+        with:
+          step: delete-env
+          token: ${{ secrets.REPO_ACCESS_TOKEN }}
+          env: ${{ matrix.deployment-name }}
+
+      - name: Assert expected outcome for ${{ matrix.deployment-name }}
+        env:
+          token: ${{ secrets.REPO_ACCESS_TOKEN }}
+          deployment: ${{ matrix.deployment-name }}
+          exists: ${{ steps.env-exists.outputs.exists }}
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/$deployment")
+          if [ "$deployment" = "pr999998" ]; then
+            if [ "$exists" != "true" ]; then
+              echo "::error::leg A: expected exists=true from probe, got '$exists'"
+              exit 1
+            fi
+            if [ "$status" != "404" ]; then
+              echo "::error::leg A: delete-env ran but GET still returns HTTP $status"
+              exit 1
+            fi
+            echo "leg A OK: probe said exists=true, delete-env ran, environment pr999998 is now gone (HTTP $status)"
+          else
+            if [ "$exists" != "false" ]; then
+              echo "::error::leg B: expected exists=false from probe, got '$exists'"
+              exit 1
+            fi
+            if [ "$status" != "404" ]; then
+              echo "::error::leg B: environment unexpectedly present (HTTP $status)"
+              exit 1
+            fi
+            echo "leg B OK: probe said exists=false, delete-env skipped, job reached the end without the 404 failure"
+          fi
