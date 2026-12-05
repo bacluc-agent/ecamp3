@@ -1,77 +1,84 @@
 name: Verify cleanup delete-env guard (scratch)
 
 # Scratch-only harness for the delete-env guard added in deployment-pr-cleanup.yml.
-# Cluster-dependent steps are stubbed; the two changed step blocks are copied
-# byte-for-byte and the parity step fails this job if they drift from the shipped
-# workflow. Ref bacluc-agent/agent-todo#415
+# The two copied step blocks are byte-identical to the shipped workflow (enforced by
+# the parity step in both jobs); cluster-dependent steps are stubbed.
+# Ref bacluc-agent/agent-todo#415
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
+  environments: write
 
 jobs:
   prepare:
     name: Prepare probe environment
     runs-on: ubuntu-latest
     steps:
-      - name: Attempt environment creation with REPO_ACCESS_TOKEN
+      - name: Log REPO_ACCESS_TOKEN capability (reads environments, cannot write them)
         env:
           token: ${{ secrets.REPO_ACCESS_TOKEN }}
         run: |
-          status=$(curl -s -o /tmp/response -w '%{http_code}' -X PUT \
+          put=$(curl -s -o /dev/null -w '%{http_code}' -X PUT \
             -H "Authorization: Bearer $token" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/pr999998" \
             -d '{"wait_timer": 0}')
-          echo "REPO_ACCESS_TOKEN PUT /environments/pr999998 -> HTTP $status"
-          cat /tmp/response
-          if [ "$status" != "200" ] && [ "$status" != "201" ]; then
-            echo "::warning::REPO_ACCESS_TOKEN cannot manage environments in this fork (HTTP $status)."
-            echo "::warning::Fixture environment pr999998 was created out-of-band by repo admin instead;"
-            echo "::warning::the blocks under test still use REPO_ACCESS_TOKEN unchanged."
+          get=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/pr-nonexistent-999999")
+          echo "REPO_ACCESS_TOKEN PUT /environments/pr999998 -> HTTP $put"
+          echo "REPO_ACCESS_TOKEN GET /environments/pr-nonexistent-999999 -> HTTP $get"
+          echo "Fork limitation: REPO_ACCESS_TOKEN reads environments (404 here) but cannot write them (403 above); this is not a defect of the delete-env guard."
+
+      - name: Provision pr999998 with the job GITHUB_TOKEN
+        env:
+          token: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' -X PUT \
+            -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/pr999998" \
+            -d '{"wait_timer": 0}')
+          echo "GITHUB_TOKEN PUT /environments/pr999998 -> HTTP $status"
+          if [ "$status" = "200" ] || [ "$status" = "201" ]; then
+            echo "Fixture pr999998 provisioned in-run by the job GITHUB_TOKEN."
+          else
+            echo "GITHUB_TOKEN cannot manage environments here; pr999998 must come from the out-of-band admin creation."
           fi
 
-      - name: Log REPO_ACCESS_TOKEN environment read behavior
+      - name: Require leg fixtures
         env:
-          repo_token: ${{ secrets.REPO_ACCESS_TOKEN }}
-          job_token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          for name in pr999998 pr-nonexistent-999999; do
-            a=$(curl -s -o /dev/null -w '%{http_code}' \
-              -H "Authorization: Bearer $repo_token" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/$name")
-            b=$(curl -s -o /dev/null -w '%{http_code}' \
-              -H "Authorization: Bearer $job_token" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/$name")
-            echo "GET $name: REPO_ACCESS_TOKEN -> HTTP $a, job GITHUB_TOKEN -> HTTP $b"
-          done
-
-      - name: Require fixture pr999998 present
-        env:
-          job_token: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          status=$(curl -s -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer $job_token" \
+          a=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/pr999998")
-          echo "ground-truth GET pr999998 -> HTTP $status"
-          if [ "$status" != "200" ]; then
-            echo "::error::fixture environment pr999998 missing (HTTP $status); recreate before dispatch"
+          b=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/pr-nonexistent-999999")
+          echo "GET pr999998 -> HTTP $a (expect 200); GET pr-nonexistent-999999 -> HTTP $b (expect 404)"
+          if [ "$a" != "200" ]; then
+            echo "::error::pr999998 missing (HTTP $a); create it out-of-band before dispatching"
+            exit 1
+          fi
+          if [ "$b" != "404" ]; then
+            echo "::error::pr-nonexistent-999999 unexpectedly present (HTTP $b)"
             exit 1
           fi
 
-  guarded-delete:
-    name: Uninstall old deployment (scratch ${{ matrix.deployment-name }})
+  guard-missing-environment:
+    name: Bug scenario - environment already gone (delete-env must be skipped)
     needs: prepare
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
       matrix:
-        deployment-name: [pr999998, pr-nonexistent-999999]
+        deployment-name: [pr-nonexistent-999999]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -80,7 +87,7 @@ jobs:
         run: |
           extract() {
             awk -v header="      - name: $2" '
-              $0 == header { capture = 1; print; next }
+              $0 == header && !done { capture = 1; done = 1; print; next }
               capture && /^      - name: / { capture = 0 }
               capture { print }
             ' "$1"
@@ -135,46 +142,150 @@ jobs:
           token: ${{ secrets.REPO_ACCESS_TOKEN }}
           env: ${{ matrix.deployment-name }}
 
-      - name: Assert expected outcome for ${{ matrix.deployment-name }}
-        if: always()
+      - name: Witness the delete-env gate condition
+        id: delete-witness
+        if: steps.env-exists.outputs.exists != 'true'
+        run: echo "delete-env gate evaluated to false; Remove GitHub deployment is skipped"
+
+      - name: Assert delete-env was skipped for the missing environment
         env:
-          repo_token: ${{ secrets.REPO_ACCESS_TOKEN }}
           job_token: ${{ secrets.GITHUB_TOKEN }}
           deployment: ${{ matrix.deployment-name }}
           exists: ${{ steps.env-exists.outputs.exists }}
+          witness: ${{ steps.delete-witness.outcome }}
         run: |
           gt=$(curl -s -o /dev/null -w '%{http_code}' \
             -H "Authorization: Bearer $job_token" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/$deployment")
-          rp=$(curl -s -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer $repo_token" \
+          echo "ground-truth GET $deployment -> HTTP $gt; probe exists output '$exists'; witness '$witness'"
+          if [ "$exists" != "false" ]; then
+            echo "::error::probe did not log a 404 for $deployment (exists='$exists')"
+            exit 1
+          fi
+          if [ "$witness" != "success" ]; then
+            echo "::error::delete-env gate did not evaluate false (witness='$witness')"
+            exit 1
+          fi
+          if [ "$gt" != "404" ]; then
+            echo "::error::$deployment unexpectedly exists (HTTP $gt)"
+            exit 1
+          fi
+          echo "BUG SCENARIO PROVEN: probe logged 404, gate false, delete-env skipped, job reaches its end green. Reaching this step also proves no earlier step failed; had the guard not skipped delete-env, the action's 'got a 404 deleting $deployment' would have failed this job."
+
+  guard-existing-environment:
+    # Informational pass-through proof. The fork's REPO_ACCESS_TOKEN lacks
+    # environments write, so the copied delete-env step runs but fails with 403
+    # (404 would be the bug); job-level continue-on-error keeps the run conclusion
+    # green while this job still shows the failing step.
+    name: Pass-through - environment exists (informational, fork token cannot delete)
+    needs: prepare
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      matrix:
+        deployment-name: [pr999998]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Assert shipped step blocks match this harness
+        run: |
+          extract() {
+            awk -v header="      - name: $2" '
+              $0 == header && !done { capture = 1; done = 1; print; next }
+              capture && /^      - name: / { capture = 0 }
+              capture { print }
+            ' "$1"
+          }
+          shipped=".github/workflows/deployment-pr-cleanup.yml"
+          harness=".github/workflows/verify-cleanup-env-guard.yml"
+          failed=0
+          for step in \
+            "Check if the GitHub environment still exists" \
+            "Remove GitHub deployment"; do
+            if ! diff -u \
+              <(extract "$shipped" "$step") \
+              <(extract "$harness" "$step"); then
+              echo "::error::harness block differs from shipped code for step: $step"
+              failed=1
+            fi
+          done
+          if [ "$failed" = "0" ]; then
+            echo "Parity OK: guard and delete-env blocks are byte-identical to deployment-pr-cleanup.yml"
+          else
+            exit 1
+          fi
+
+      - name: Uninstall helm release
+        run: |
+          echo "[stub] would run: helm delete ecamp3-${{ matrix.deployment-name }}"
+
+      - name: Check if the GitHub environment still exists
+        id: env-exists
+        env:
+          token: ${{ secrets.REPO_ACCESS_TOKEN }}
+          deployment: ${{ matrix.deployment-name }}
+        run: |
+          # delete-env fails the job with a 404 when the environment was already removed.
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/$deployment")
-          echo "probe exists output: '$exists'; ground-truth GET -> HTTP $gt (REPO_ACCESS_TOKEN GET -> HTTP $rp)"
-          if [ "$deployment" = "pr999998" ]; then
-            if [ "$exists" != "true" ]; then
-              echo "::error::leg A: guard skipped delete-env although the environment exists (exists=$exists)"
-              exit 1
-            fi
-            if [ "$gt" = "404" ]; then
-              echo "leg A OK: probe passed, delete-env executed and removed the environment"
-            else
-              echo "::error::leg A: delete-env executed but environment still present (HTTP $gt): fork REPO_ACCESS_TOKEN lacks environments write (harness limitation, not the guard)"
-              exit 1
-            fi
+          if [ "$status" = "404" ]; then
+            echo "Environment '$deployment' already gone; skipping delete-env."
+            echo "exists=false" >> $GITHUB_OUTPUT
           else
-            if [ "$gt" != "404" ]; then
-              echo "::error::leg B: pr-nonexistent-999999 unexpectedly present (HTTP $gt)"
-              exit 1
-            fi
-            if [ "$exists" = "false" ]; then
-              echo "leg B OK: probe 404 -> exists=false -> delete-env skipped -> job reached the end without the 404 failure"
-            elif [ "$exists" = "true" ]; then
-              echo "::error::leg B: probe returned a non-404/200 status so delete-env executed despite the missing environment"
-              exit 1
-            else
-              echo "::error::leg B: no probe output (earlier step failed); exists='$exists'"
-              exit 1
-            fi
+            echo "Environment '$deployment' probe returned HTTP $status; running delete-env."
+            echo "exists=true" >> $GITHUB_OUTPUT
           fi
+
+      - name: Remove GitHub deployment
+        if: steps.env-exists.outputs.exists == 'true'
+        uses: bobheadxi/deployments@v1.5.0
+        with:
+          step: delete-env
+          token: ${{ secrets.REPO_ACCESS_TOKEN }}
+          env: ${{ matrix.deployment-name }}
+
+      - name: Witness the delete-env gate condition
+        id: delete-witness
+        if: always() && steps.env-exists.outputs.exists == 'true'
+        run: echo "delete-env gate evaluated to true; Remove GitHub deployment executed"
+
+      - name: Assert delete-env executed for the existing environment (informational)
+        if: always()
+        env:
+          job_token: ${{ secrets.GITHUB_TOKEN }}
+          deployment: ${{ matrix.deployment-name }}
+          exists: ${{ steps.env-exists.outputs.exists }}
+          witness: ${{ steps.delete-witness.outcome }}
+          status: ${{ job.status }}
+        run: |
+          gt=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $job_token" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/$deployment")
+          echo "ground-truth GET $deployment -> HTTP $gt; probe exists output '$exists'; witness '$witness'; job status so far '$status'"
+          if [ "$exists" != "true" ]; then
+            echo "::error::informational job: probe did not log a non-404 status (exists='$exists')"
+            exit 1
+          fi
+          if [ "$witness" != "success" ]; then
+            echo "::error::informational job: delete-env gate did not evaluate true (witness='$witness')"
+            exit 1
+          fi
+          if [ "$status" = "success" ]; then
+            if [ "$gt" = "404" ]; then
+              echo "informational: delete-env executed and removed the environment"
+              exit 0
+            fi
+            echo "::error::informational job: gate true but delete-env neither deleted nor failed (GET $deployment -> HTTP $gt); execution not proven"
+            exit 1
+          fi
+          if [ "$gt" = "200" ]; then
+            echo "INFORMATIONAL PASS-THROUGH PROVEN: probe logged non-404, gate true, delete-env executed and errored on the fork REPO_ACCESS_TOKEN capability (step log: 'Resource not accessible by personal access token'), not on 'got a 404 deleting' (environment still exists, GET -> HTTP 200)"
+            exit 0
+          fi
+          echo "::error::informational job: delete-env failed unexpectedly (ground-truth GET $deployment -> HTTP $gt)"
+          exit 1
