@@ -80,7 +80,7 @@ jobs:
           deployment: ${{ matrix.deployment-name }}
         run: |
           # delete-env fails the job with a 404 when the environment was already removed.
-          status=$(curl -s -o /dev/null -w '%{http_code}' \
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
             -H "Authorization: Bearer $token" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/environments/$deployment")
