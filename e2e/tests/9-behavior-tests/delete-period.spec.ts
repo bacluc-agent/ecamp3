@@ -1,0 +1,57 @@
+import { expect } from '@playwright/test'
+import { test } from '@/utils/etest'
+
+test('makes deleting a period require an exact description', async ({
+  createCamp,
+  runId,
+}) => {
+  const camp = await createCamp('J+S Lager ab 2027')
+  const periods = camp.periodList
+  const secondPeriod = `Second period ${runId}`
+  const thirdPeriod = `Third period ${runId}`
+
+  await periods.goto()
+  const onlyPeriod = await periods.onlyPeriodDescription()
+  const lastPeriodDialog = await periods.openLastPeriodDelete(onlyPeriod)
+  await expect(lastPeriodDialog.lastPeriodWarning).toBeVisible()
+  await expect(lastPeriodDialog.deleteButton).toBeDisabled()
+  await lastPeriodDialog.close()
+
+  await periods.create(secondPeriod, new Date(2027, 1, 1), new Date(2027, 1, 3))
+  const deleteDialog = await periods.openDelete(secondPeriod)
+  await expect(deleteDialog.scheduleEntryWarning).toContainText('keine Zeitplaneinträge')
+  await expect(deleteDialog.deleteButton).toBeDisabled()
+  await deleteDialog.fillPrompt('wrong')
+  await expect(deleteDialog.deleteButton).toBeDisabled()
+  await deleteDialog.close()
+
+  const reopenedDialog = await periods.openDelete(secondPeriod)
+  await expect(reopenedDialog.promptInput).toHaveValue('')
+  await expect(reopenedDialog.deleteButton).toBeDisabled()
+  await reopenedDialog.fillPrompt(secondPeriod)
+  await expect(reopenedDialog.deleteButton).toBeEnabled()
+  await reopenedDialog.submit()
+  await periods.expectNotToExist(secondPeriod)
+
+  await periods.create(thirdPeriod, new Date(2027, 2, 1), new Date(2027, 2, 3))
+
+  await camp.program(thirdPeriod).goto()
+
+  await camp.program(thirdPeriod).createActivity(`Activity one ${runId}`)
+  await camp.program(thirdPeriod).createActivity(`Activity two ${runId}`)
+
+  await periods.goto()
+  const populatedDeleteDialog = await periods.openDelete(thirdPeriod)
+  await expect(populatedDeleteDialog.scheduleEntryWarning).toContainText(
+    '2 Zeitplaneinträge'
+  )
+  await expect(populatedDeleteDialog.deleteButton).toBeDisabled()
+  await populatedDeleteDialog.fillPrompt('wrong')
+  await expect(populatedDeleteDialog.deleteButton).toBeDisabled()
+  await populatedDeleteDialog.fillPrompt(thirdPeriod)
+  await expect(populatedDeleteDialog.deleteButton).toBeEnabled()
+  await populatedDeleteDialog.submit()
+  await periods.expectNotToExist(thirdPeriod)
+
+  await camp.delete()
+})
