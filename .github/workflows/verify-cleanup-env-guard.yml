@@ -8,10 +8,6 @@ name: Verify cleanup delete-env guard (scratch)
 on:
   workflow_dispatch:
 
-permissions:
-  contents: read
-  environments: write
-
 jobs:
   prepare:
     name: Prepare probe environment
