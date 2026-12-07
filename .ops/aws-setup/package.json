@@ -29,6 +29,10 @@
     "allowScripts": {
         "@pulumi/docker": false,
         "@pulumi/docker-build": false,
-        "protobufjs": false
+        "glob": false,
+        "ip-address": false,
+        "postcss-selector-parser": false,
+        "protobufjs": false,
+        "yargs": false
     }
 }
