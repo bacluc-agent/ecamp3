@@ -1,0 +1,262 @@
+name: Verify cleanup env guard at head (scratch)
+
+# Scratch-only harness for https://github.com/bacluc-agent/ecamp3/pull/179 head a7de1177.
+# Deviations from shipped deployment-pr-cleanup.yml, by design:
+# - API base URL stubbed to a local python stub (127.0.0.1) instead of https://api.github.com,
+#   because no real REPO_ACCESS_TOKEN may be used here; parity step proves the probe
+#   segment is otherwise identical (curl -sS line through fi).
+# - Gated "Remove GitHub deployment" step is a stub echo only, never a real delete-env.
+# - token env is a dummy string; deployment names are stub names.
+# Ref bacluc-agent/agent-todo#415
+
+on:
+  workflow_dispatch:
+
+jobs:
+  missing-env-404:
+    name: "(i) 404 -> exists=false, stubbed delete skipped"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Assert probe parity with shipped workflow (API-base normalised)
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          def segments(path):
+              lines = open(path).read().splitlines()
+              out = []
+              i = 0
+              while i < len(lines):
+                  if lines[i].strip().startswith('status=$(curl -sS'):
+                      end = next(j for j in range(i, len(lines)) if lines[j].strip() == 'fi')
+                      seg = '\n'.join(lines[i:end+1])
+                      out.append(re.sub(r'"https?://[^/"]+', '"API_BASE', seg))
+                      i = end + 1
+                  else:
+                      i += 1
+              return out
+          shipped_path = '.github/workflows/deployment-pr-cleanup.yml'
+          harness_path = '.github/workflows/verify-cleanup-env-guard-head.yml'
+          shipped = segments(shipped_path)
+          harness = segments(harness_path)
+          if not shipped or not harness or any(s != shipped[0] for s in harness):
+              print('::error::probe segment differs after API-base normalisation')
+              print('--- shipped ---'); print(shipped[0] if shipped else '(none)')
+              for s in harness: print('--- harness ---'); print(s)
+              sys.exit(1)
+          gate = "if: steps.env-exists.outputs.exists == 'true'"
+          def stripped(path): return [l.strip() for l in open(path)]
+          if gate not in stripped(shipped_path) or gate not in stripped(harness_path):
+              print('::error::gate condition line differs'); sys.exit(1)
+          print(f'Parity OK: {len(harness)} harness probe segments identical to shipped after API-base normalisation; gate line identical')
+          PY
+
+      - name: Check if the GitHub environment still exists
+        id: env-exists
+        env:
+          token: dummy-stub-token
+          deployment: pr-nonexistent-999999
+        run: |
+          cat > /tmp/stub_api.py <<'PY'
+          import http.server, sys
+          class H(http.server.BaseHTTPRequestHandler):
+              def do_GET(self):
+                  code = 404 if self.path.endswith('/pr-nonexistent-999999') else 200
+                  self.send_response(code)
+                  self.end_headers()
+                  self.wfile.write(b'{}')
+              def log_message(self, *args):
+                  pass
+          http.server.HTTPServer(('127.0.0.1', int(sys.argv[1])), H).serve_forever()
+          PY
+          python3 /tmp/stub_api.py 18080 >/tmp/stub.log 2>&1 &
+          stub_pid=$!
+          trap 'kill $stub_pid 2>/dev/null || true' EXIT
+          n=0
+          until curl -s -o /dev/null 'http://127.0.0.1:18080/__ready__'; do n=$((n+1)); if [ "$n" -gt 50 ]; then echo 'stub API did not start'; cat /tmp/stub.log; exit 1; fi; sleep 0.2; done
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.github+json" \
+            "http://127.0.0.1:18080/repos/$GITHUB_REPOSITORY/environments/$deployment")
+          if [ "$status" = "404" ]; then
+            echo "Environment '$deployment' already gone; skipping delete-env."
+            echo "exists=false" >> $GITHUB_OUTPUT
+          else
+            echo "Environment '$deployment' probe returned HTTP $status; running delete-env."
+            echo "exists=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Remove GitHub deployment
+        id: remove-deployment
+        if: steps.env-exists.outputs.exists == 'true'
+        run: echo "[stub] gated delete-env step RUNS (stub echo only, no real delete)"
+
+      - name: Assert 404 path skipped stubbed delete-env
+        env:
+          exists: ${{ steps.env-exists.outputs.exists }}
+          remove_outcome: ${{ steps.remove-deployment.outcome }}
+        run: |
+          echo "exists=$exists remove_outcome=$remove_outcome (expect exists=false remove_outcome=skipped)"
+          if [ "$exists" != "false" ]; then echo "::error::probe did not output exists=false"; exit 1; fi
+          if [ "$remove_outcome" != "skipped" ]; then echo "::error::gated stub step was not skipped"; exit 1; fi
+          echo "PATH (i) PROVEN: 404 -> exists=false, gated stub step skipped"
+
+  existing-env-non404:
+    name: "(ii) non-404 -> exists=true, gated stub runs"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Assert probe parity with shipped workflow (API-base normalised)
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          def segments(path):
+              lines = open(path).read().splitlines()
+              out = []
+              i = 0
+              while i < len(lines):
+                  if lines[i].strip().startswith('status=$(curl -sS'):
+                      end = next(j for j in range(i, len(lines)) if lines[j].strip() == 'fi')
+                      seg = '\n'.join(lines[i:end+1])
+                      out.append(re.sub(r'"https?://[^/"]+', '"API_BASE', seg))
+                      i = end + 1
+                  else:
+                      i += 1
+              return out
+          shipped_path = '.github/workflows/deployment-pr-cleanup.yml'
+          harness_path = '.github/workflows/verify-cleanup-env-guard-head.yml'
+          shipped = segments(shipped_path)
+          harness = segments(harness_path)
+          if not shipped or not harness or any(s != shipped[0] for s in harness):
+              print('::error::probe segment differs after API-base normalisation')
+              print('--- shipped ---'); print(shipped[0] if shipped else '(none)')
+              for s in harness: print('--- harness ---'); print(s)
+              sys.exit(1)
+          gate = "if: steps.env-exists.outputs.exists == 'true'"
+          def stripped(path): return [l.strip() for l in open(path)]
+          if gate not in stripped(shipped_path) or gate not in stripped(harness_path):
+              print('::error::gate condition line differs'); sys.exit(1)
+          print(f'Parity OK: {len(harness)} harness probe segments identical to shipped after API-base normalisation; gate line identical')
+          PY
+
+      - name: Check if the GitHub environment still exists
+        id: env-exists
+        env:
+          token: dummy-stub-token
+          deployment: pr999998-stub-existing
+        run: |
+          cat > /tmp/stub_api.py <<'PY'
+          import http.server, sys
+          class H(http.server.BaseHTTPRequestHandler):
+              def do_GET(self):
+                  code = 404 if self.path.endswith('/pr-nonexistent-999999') else 200
+                  self.send_response(code)
+                  self.end_headers()
+                  self.wfile.write(b'{}')
+              def log_message(self, *args):
+                  pass
+          http.server.HTTPServer(('127.0.0.1', int(sys.argv[1])), H).serve_forever()
+          PY
+          python3 /tmp/stub_api.py 18080 >/tmp/stub.log 2>&1 &
+          stub_pid=$!
+          trap 'kill $stub_pid 2>/dev/null || true' EXIT
+          n=0
+          until curl -s -o /dev/null 'http://127.0.0.1:18080/__ready__'; do n=$((n+1)); if [ "$n" -gt 50 ]; then echo 'stub API did not start'; cat /tmp/stub.log; exit 1; fi; sleep 0.2; done
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.github+json" \
+            "http://127.0.0.1:18080/repos/$GITHUB_REPOSITORY/environments/$deployment")
+          if [ "$status" = "404" ]; then
+            echo "Environment '$deployment' already gone; skipping delete-env."
+            echo "exists=false" >> $GITHUB_OUTPUT
+          else
+            echo "Environment '$deployment' probe returned HTTP $status; running delete-env."
+            echo "exists=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Remove GitHub deployment
+        id: remove-deployment
+        if: steps.env-exists.outputs.exists == 'true'
+        run: echo "[stub] gated delete-env step RUNS (stub echo only, no real delete)"
+
+      - name: Assert non-404 path ran stubbed delete-env
+        env:
+          exists: ${{ steps.env-exists.outputs.exists }}
+          remove_outcome: ${{ steps.remove-deployment.outcome }}
+        run: |
+          echo "exists=$exists remove_outcome=$remove_outcome (expect exists=true remove_outcome=success)"
+          if [ "$exists" != "true" ]; then echo "::error::probe did not output exists=true"; exit 1; fi
+          if [ "$remove_outcome" != "success" ]; then echo "::error::gated stub step did not run successfully"; exit 1; fi
+          echo "PATH (ii) PROVEN: non-404 -> exists=true, gated stub step ran (stub echo only)"
+
+  transport-failure:
+    name: "(iii) transport failure -> probe fails, curl error visible (-sS)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Assert probe parity with shipped workflow (API-base normalised)
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          def segments(path):
+              lines = open(path).read().splitlines()
+              out = []
+              i = 0
+              while i < len(lines):
+                  if lines[i].strip().startswith('status=$(curl -sS'):
+                      end = next(j for j in range(i, len(lines)) if lines[j].strip() == 'fi')
+                      seg = '\n'.join(lines[i:end+1])
+                      out.append(re.sub(r'"https?://[^/"]+', '"API_BASE', seg))
+                      i = end + 1
+                  else:
+                      i += 1
+              return out
+          shipped_path = '.github/workflows/deployment-pr-cleanup.yml'
+          harness_path = '.github/workflows/verify-cleanup-env-guard-head.yml'
+          shipped = segments(shipped_path)
+          harness = segments(harness_path)
+          if not shipped or not harness or any(s != shipped[0] for s in harness):
+              print('::error::probe segment differs after API-base normalisation')
+              print('--- shipped ---'); print(shipped[0] if shipped else '(none)')
+              for s in harness: print('--- harness ---'); print(s)
+              sys.exit(1)
+          gate = "if: steps.env-exists.outputs.exists == 'true'"
+          def stripped(path): return [l.strip() for l in open(path)]
+          if gate not in stripped(shipped_path) or gate not in stripped(harness_path):
+              print('::error::gate condition line differs'); sys.exit(1)
+          print(f'Parity OK: {len(harness)} harness probe segments identical to shipped after API-base normalisation; gate line identical')
+          PY
+
+      - name: Check if the GitHub environment still exists
+        id: env-exists
+        env:
+          token: dummy-stub-token
+          deployment: pr-nonexistent-999999
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $token" \
+            -H "Accept: application/vnd.github+json" \
+            "http://127.0.0.1:18123/repos/$GITHUB_REPOSITORY/environments/$deployment")
+          if [ "$status" = "404" ]; then
+            echo "Environment '$deployment' already gone; skipping delete-env."
+            echo "exists=false" >> $GITHUB_OUTPUT
+          else
+            echo "Environment '$deployment' probe returned HTTP $status; running delete-env."
+            echo "exists=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Explain expected transport-failure outcome
+        if: always()
+        env:
+          probe_outcome: ${{ steps.env-exists.outcome }}
+        run: |
+          echo "probe_outcome=$probe_outcome (expect failure)"
+          echo "EXPECTED FAILURE above is path (iii) evidence: curl -sS prints its transport error to stderr and the step exits non-zero; with plain -s that error text would be suppressed. This job failing is DESIRED evidence, not a verification failure."
+          if [ "$probe_outcome" != "failure" ]; then echo "::error::probe did not fail on transport error"; exit 1; fi
+          echo "PATH (iii) PROVEN: transport failure -> probe step failed with curl error text visible"
