@@ -4,11 +4,21 @@ import { boxedStep } from '@/utils/decorators/boxedStep'
 export class DialogDeletePeriod {
   constructor(
     private readonly _page: Page,
-    _dialog = _page.locator('.v-overlay--active'),
-    private readonly _promptInput = _dialog.locator('[name="promptText"] input'),
-    private readonly _deleteButton = _dialog.getByRole('button', {
+    private readonly _dialogOverlay = _page.locator('.v-overlay--active'),
+    private readonly _promptInput = _dialogOverlay.locator('[name="promptText"] input'),
+    private readonly _deleteButton = _dialogOverlay.getByRole('button', {
       name: /Löschen/i,
-    })
+    }),
+    // The explanation paragraph also mentions "Zeitplaneinträge"; the warning is the last one.
+    private readonly _scheduleEntryWarning = _dialogOverlay
+      .getByText(/Zeitplaneinträge/)
+      .last(),
+    private readonly _lastPeriodWarning = _dialogOverlay.getByText(
+      /letzte Lagerabschnitt kann nicht gelöscht werden/i
+    ),
+    private readonly _cancelButton = _dialogOverlay
+      .locator('.v-card-actions')
+      .getByRole('button', { name: /Abbrechen/i })
   ) {}
 
   @boxedStep
@@ -18,11 +28,7 @@ export class DialogDeletePeriod {
   }
 
   get scheduleEntryWarning() {
-    // The explanation paragraph also mentions "Zeitplaneinträge"; the warning is the last one.
-    return this._page
-      .locator('.v-overlay--active')
-      .getByText(/Zeitplaneinträge/)
-      .last()
+    return this._scheduleEntryWarning
   }
 
   get deleteButton() {
@@ -34,9 +40,7 @@ export class DialogDeletePeriod {
   }
 
   get lastPeriodWarning() {
-    return this._page
-      .locator('.v-overlay--active')
-      .getByText(/letzte Lagerabschnitt kann nicht gelöscht werden/i)
+    return this._lastPeriodWarning
   }
 
   @boxedStep
@@ -47,10 +51,7 @@ export class DialogDeletePeriod {
 
   @boxedStep
   async close() {
-    await this._page
-      .locator('.v-overlay--active .v-card-actions')
-      .getByRole('button', { name: /Abbrechen/i })
-      .click()
+    await this._cancelButton.click()
     return this
   }
 
