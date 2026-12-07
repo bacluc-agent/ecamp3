@@ -6,9 +6,9 @@ export class DialogDeleteCamp {
 
   constructor(
     private readonly _page: Page,
-    _dialog = _page.locator(DialogDeleteCamp.LOCATOR),
-    private readonly _promptInput = _dialog.locator('[name="promptText"] input'),
-    private readonly _deleteButton = _dialog.getByRole('button', {
+    _dialogOverlay = _page.locator(DialogDeleteCamp.LOCATOR),
+    private readonly _promptInput = _dialogOverlay.locator('[name="promptText"] input'),
+    private readonly _deleteButton = _dialogOverlay.getByRole('button', {
       name: /Löschen/i,
     })
   ) {}
