@@ -47,7 +47,7 @@ export class CreateCampDialogStep2 {
 
   @boxedStep
   async loaded() {
-    await expect(this._prototypeSelect.locator).toBeVisible()
+    await expect(this._prototypeSelect.selectRoot).toBeVisible()
     return this
   }
 
@@ -92,7 +92,9 @@ export class CreateCampDialogStep2 {
 
   @boxedStep
   async expectSelectedPrototype(value: string) {
-    await expect(this._prototypeSelect.locator).toContainText(value, { timeout: 30_000 })
+    await expect(this._prototypeSelect.selectRoot).toContainText(value, {
+      timeout: 30_000,
+    })
     return this
   }
 

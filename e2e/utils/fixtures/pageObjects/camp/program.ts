@@ -43,7 +43,7 @@ export class CampProgram {
   async createActivity(title: string) {
     await this._createActivityButton.click()
     await this._dialog.getByLabel('Titel').fill(title)
-    await expect(this._blockCategorySelect.locator).toBeVisible()
+    await expect(this._blockCategorySelect.selectRoot).toBeVisible()
     await this._blockCategorySelect.open()
     await this._blockCategorySelect.select('Essen')
     await this._dialog.getByRole('button', { name: /Erstellen/i }).click()
