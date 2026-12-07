@@ -33,32 +33,49 @@ export class PeriodList {
   constructor(
     private readonly _page: Page,
     private readonly _campId: string,
-    private readonly _createButton = _page.getByRole('button', {
+    private readonly _createPeriodButton = _page.getByRole('button', {
       name: /Lagerabschnitt erstellen/i,
     }),
     private readonly _contentGroup = _page
       .locator('.ec-content-group')
-      .filter({ has: _createButton })
+      .filter({ has: _createPeriodButton }),
+    private readonly _deleteMenuItem = _page
+      .locator('.v-overlay--active')
+      .getByText('Löschen', { exact: true }),
+    private readonly _createPeriodDialog = _page.locator('.v-overlay--active'),
+    private readonly _descriptionInput = _createPeriodDialog.getByLabel('Beschreibung'),
+    private readonly _startDateInput = _createPeriodDialog.getByLabel('Von'),
+    private readonly _endDateInput = _createPeriodDialog.getByLabel('Bis'),
+    private readonly _submitButton = _createPeriodDialog.getByRole('button', {
+      name: /Erstellen/i,
+    })
   ) {}
 
   @boxedStep
   async goto() {
     await this._page.goto(`/camps/${this._campId}/admin/info`)
-    await expect(this._createButton).toBeVisible()
+    await expect(this._createPeriodButton).toBeVisible()
     return this
   }
 
-  private period(description: string) {
+  private periodRow(description: string) {
     return this._contentGroup.getByRole('listitem').filter({ hasText: description })
   }
 
-  private item(description: string) {
-    const period = this.period(description)
+  private periodTitle(row: Locator) {
+    return row.locator('.v-list-item-title')
+  }
+
+  private actionsMenuButton(row: Locator) {
+    return row
+      .getByRole('button')
+      .filter({ has: this._page.locator('.mdi-dots-vertical') })
+  }
+
+  private periodListItem(description: string) {
     return new PeriodListItem(
-      period
-        .getByRole('button')
-        .filter({ has: this._page.locator('.mdi-dots-vertical') }),
-      this._page.locator('.v-overlay--active').getByText('Löschen', { exact: true })
+      this.actionsMenuButton(this.periodRow(description)),
+      this._deleteMenuItem
     )
   }
 
@@ -66,21 +83,20 @@ export class PeriodList {
   async onlyPeriodDescription() {
     const periods = this._contentGroup.getByRole('listitem')
     await expect(periods).toHaveCount(1)
-    return periods.locator('.v-list-item-title').innerText()
+    return this.periodTitle(periods).innerText()
   }
 
   @boxedStep
   async create(description: string, start: Date, end: Date) {
-    await this._createButton.click()
-    const dialog = this._page.locator('.v-overlay--active')
-    await dialog.getByLabel('Beschreibung').fill(description)
-    await dialog.getByLabel('Von').fill(unpaddedDate(start))
-    await dialog.getByLabel('Bis').fill(unpaddedDate(end))
+    await this._createPeriodButton.click()
+    await this._descriptionInput.fill(description)
+    await this._startDateInput.fill(unpaddedDate(start))
+    await this._endDateInput.fill(unpaddedDate(end))
     // Typing unpadded makes the debounced parse reformat the field to DD.MM.YYYY.
-    await expect(dialog.getByLabel('Von')).toHaveValue(paddedDate(start))
-    await expect(dialog.getByLabel('Bis')).toHaveValue(paddedDate(end))
-    await dialog.getByRole('button', { name: /Erstellen/i }).click()
-    await expect(this.period(description)).toBeVisible()
+    await expect(this._startDateInput).toHaveValue(paddedDate(start))
+    await expect(this._endDateInput).toHaveValue(paddedDate(end))
+    await this._submitButton.click()
+    await expect(this.periodRow(description)).toBeVisible()
     return this
   }
 
@@ -99,19 +115,19 @@ export class PeriodList {
   }
 
   private async openDeleteDialog(description: string) {
-    const item = this.item(description)
+    const item = this.periodListItem(description)
     await item.openActionsMenu()
     await item.chooseDelete()
     return new DialogDeletePeriod(this._page)
   }
 
   async expectVisible(description: string) {
-    await expect(this.period(description)).toBeVisible()
+    await expect(this.periodRow(description)).toBeVisible()
     return this
   }
 
   async expectNotToExist(description: string) {
-    await expect(this.period(description)).toHaveCount(0)
+    await expect(this.periodRow(description)).toHaveCount(0)
     return this
   }
 }
