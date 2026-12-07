@@ -7,5 +7,5 @@ test('renders login page', async ({ loginPage }) => {
   await loginPage.emailField.fill('averylongemail@long-domain.com')
   await loginPage.passwordField.fill('mysupersecretpassword')
 
-  await expect(loginPage.locator).toHaveScreenshot()
+  await expect(loginPage.body).toHaveScreenshot()
 })

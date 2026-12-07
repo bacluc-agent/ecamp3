@@ -56,7 +56,7 @@ export class LoginPage {
     return campListPage
   }
 
-  get locator(): Locator {
+  get body(): Locator {
     return this._page.locator('body')
   }
 

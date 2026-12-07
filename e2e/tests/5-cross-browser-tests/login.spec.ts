@@ -30,11 +30,11 @@ test.describe('Login test through page objects', () => {
   test('displays the login page via page objects', async ({ loginPage }) => {
     await loginPage.open()
 
-    await expect(loginPage.locator).toContainText('Login')
-    await expect(loginPage.locator).toContainText(
+    await expect(loginPage.body).toContainText('Login')
+    await expect(loginPage.body).toContainText(
       'This is the development version of eCamp v3.'
     )
-    await expect(loginPage.locator).toContainText('Register now')
+    await expect(loginPage.body).toContainText('Register now')
   })
 
   test('can login with default user via page objects', async ({ loginPage }) => {
