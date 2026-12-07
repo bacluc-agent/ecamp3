@@ -11,6 +11,9 @@ name: Verify cleanup env guard at head (scratch)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - verify/issue-415-head-a7de117
 
 jobs:
   missing-env-404:
