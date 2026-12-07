@@ -8,15 +8,17 @@ import {
 export class CreateCampDialogStep1 {
   constructor(
     private readonly _page: Page,
-    _form = _page.locator('form'),
-    private readonly _titleInput = _form.locator(
+    _createCampForm = _page.locator('form'),
+    private readonly _titleInput = _createCampForm.locator(
       '[data-testid="create-camp-title-input"] input'
     ),
-    private readonly _startInput = _form.locator(
+    private readonly _startInput = _createCampForm.locator(
       '[data-testid="start-date-picker"] input'
     ),
-    private readonly _endInput = _form.locator('[data-testid="end-date-picker"] input'),
-    private readonly _nextButton = _form.getByTestId('create-camp-next-step')
+    private readonly _endInput = _createCampForm.locator(
+      '[data-testid="end-date-picker"] input'
+    ),
+    private readonly _nextButton = _createCampForm.getByTestId('create-camp-next-step')
   ) {}
 
   @boxedStep

@@ -4,10 +4,10 @@ import { boxedStep } from '@/utils/decorators/boxedStep'
 export class DialogCategoryCreate {
   constructor(
     private readonly _page: Page,
-    _dialog = _page.locator('.v-overlay--active'),
-    private readonly _shortInput = _dialog.locator('[name="short"] input'),
-    private readonly _nameInput = _dialog.locator('[name="name"] input'),
-    private readonly _createButton = _dialog.getByRole('button', {
+    _dialogOverlay = _page.locator('.v-overlay--active'),
+    private readonly _shortInput = _dialogOverlay.locator('[name="short"] input'),
+    private readonly _nameInput = _dialogOverlay.locator('[name="name"] input'),
+    private readonly _createButton = _dialogOverlay.getByRole('button', {
       name: /Erstellen/i,
     })
   ) {}

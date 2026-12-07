@@ -16,11 +16,13 @@ const COPIED_PREVIEW_ENTRIES = ['Lageraktivität', 'Coach OK', 'Pfadiheim']
 export class CreateCampDialogStep2 {
   constructor(
     private readonly _page: Page,
-    _form = _page.locator('form'),
+    _createCampForm = _page.locator('form'),
     private readonly _prototypeSelect = new ESelect(
-      _form.locator('div.v-input[data-testid="prototype-select"]')
+      _createCampForm.locator('div.v-input[data-testid="prototype-select"]')
     ),
-    private readonly _createCampButton = _form.getByTestId('create-camp-button'),
+    private readonly _createCampButton = _createCampForm.getByTestId(
+      'create-camp-button'
+    ),
     private readonly _allowButton = _page.getByRole('button', {
       name: ALLOW_BUTTON_LABEL,
     }),
@@ -34,13 +36,13 @@ export class CreateCampDialogStep2 {
     private readonly _manualPrototypeUrlField = _page.getByLabel(
       'Link zum gewünschten Vorlage-Lager' // components.campCreate.campCreateStep2.prototypeCampUrl
     ),
-    _previewBlock = _form.locator('.dashborder'),
+    _previewBlock = _createCampForm.locator('.dashborder'),
     private readonly _previewContent = _previewBlock.locator('.v-list-item'),
     private readonly _previewHeading = _previewBlock.getByRole('heading', {
       name: PREVIEW_HEADING,
     }),
     private readonly _onCreatedCamp?: CreatedCampCallback,
-    private readonly _noPrototypeAlert = _form.locator('.v-alert').filter({
+    private readonly _noPrototypeAlert = _createCampForm.locator('.v-alert').filter({
       hasText: 'Achtung: Du hast "Keine Vorlage" ausgewählt.',
     })
   ) {}
