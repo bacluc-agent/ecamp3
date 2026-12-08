@@ -109,7 +109,9 @@ test.describe('cache test: /camps/checklists', { tag: '@mature' }, () => {
 })
 
 test.describe('cache test: filtered /camps/{campId}/checklists', () => {
-  test.describe.configure({ mode: 'serial', retries: 3 })
+  test.describe.configure({ mode: 'serial' })
+
+  test.beforeEach(purgeCache)
 
   test('caches and invalidates filtered /camps/{campId}/checklists', async () => {
     const collectionIri = `/api/camps/${basiskursCampId}/checklists`
@@ -133,15 +135,18 @@ test.describe('cache test: filtered /camps/{campId}/checklists', () => {
       camp: `/api/camps/${basiskursCampId}`,
       name: 'new_checklist',
     })
+    expect(postRes.status()).toBe(201)
     const body = await postRes.json()
     const newChecklistUri = body._links.self.href
 
-    await waitForCacheMiss(api, collectionIri)
-    await waitForCacheMiss(api, inFilterUri)
-    await waitForCacheMiss(api, excludedUri)
-    await expectCacheHit(api, inFilterUri)
-
-    await apiDelete(api, newChecklistUri)
+    try {
+      await waitForCacheMiss(api, collectionIri)
+      await waitForCacheMiss(api, inFilterUri)
+      await waitForCacheMiss(api, excludedUri)
+      await expectCacheHit(api, inFilterUri)
+    } finally {
+      await apiDelete(api, newChecklistUri)
+    }
 
     await waitForCacheMiss(api, inFilterUri)
     await expectCacheHit(api, inFilterUri)

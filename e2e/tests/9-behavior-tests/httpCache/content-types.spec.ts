@@ -53,6 +53,8 @@ test.describe('cache test: /content-types', { tag: '@mature' }, () => {
 test.describe('cache test: filtered /content_types', () => {
   test.describe.configure({ mode: 'serial' })
 
+  test.beforeEach(purgeCache)
+
   test('caches filtered /content_types', async () => {
     const uri = '/api/content_types?name=Checklist'
 

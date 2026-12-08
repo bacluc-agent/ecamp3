@@ -162,15 +162,18 @@ test.describe('cache test: /camps/{campId}/categories', () => {
       color: '#000000',
       numberingStyle: '1',
     })
+    expect(postRes.status()).toBe(201)
     const body = await postRes.json()
     const newCategoryUri = body._links.self.href
 
-    await waitForCacheMiss(api, collectionIri)
-    await waitForCacheMiss(api, inFilterUri)
-    await waitForCacheMiss(api, excludedUri)
-    await expectCacheHit(api, inFilterUri)
-
-    await apiDelete(api, newCategoryUri)
+    try {
+      await waitForCacheMiss(api, collectionIri)
+      await waitForCacheMiss(api, inFilterUri)
+      await waitForCacheMiss(api, excludedUri)
+      await expectCacheHit(api, inFilterUri)
+    } finally {
+      await apiDelete(api, newCategoryUri)
+    }
 
     await waitForCacheMiss(api, inFilterUri)
     await expectCacheHit(api, inFilterUri)

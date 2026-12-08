@@ -276,6 +276,8 @@ test.describe(
 test.describe('cache test: filtered /periods/{periodId}/scheduleEntries', () => {
   test.describe.configure({ mode: 'serial' })
 
+  test.beforeEach(purgeCache)
+
   test('caches and invalidates filtered /periods/{periodId}/schedule_entries', async () => {
     const collectionIri = `/api/periods/${grgrPeriodId}/schedule_entries`
     const inFilterUri = `${collectionIri}?period=%2Fperiods%2F${grgrPeriodId}`
@@ -300,15 +302,18 @@ test.describe('cache test: filtered /periods/{periodId}/scheduleEntries', () => 
       period: `/api/periods/${grgrPeriodId}`,
       activity: `/api/activities/ffd08c52288c`,
     })
+    expect(postRes.status()).toBe(201)
     const body = await postRes.json()
     const newScheduleEntryUri = body._links.self.href
 
-    await waitForCacheMiss(api, collectionIri)
-    await waitForCacheMiss(api, inFilterUri)
-    await waitForCacheMiss(api, excludedUri)
-    await expectCacheHit(api, inFilterUri)
-
-    await apiDelete(api, newScheduleEntryUri)
+    try {
+      await waitForCacheMiss(api, collectionIri)
+      await waitForCacheMiss(api, inFilterUri)
+      await waitForCacheMiss(api, excludedUri)
+      await expectCacheHit(api, inFilterUri)
+    } finally {
+      await apiDelete(api, newScheduleEntryUri)
+    }
 
     await waitForCacheMiss(api, inFilterUri)
     await expectCacheHit(api, inFilterUri)

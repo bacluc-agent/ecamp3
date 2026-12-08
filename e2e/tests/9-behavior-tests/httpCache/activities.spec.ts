@@ -327,6 +327,8 @@ test.describe('cache test: /camps/{campId}/activities', { tag: '@mature' }, () =
 test.describe('cache test: filtered /camps/{campId}/activities', () => {
   test.describe.configure({ mode: 'serial' })
 
+  test.beforeEach(purgeCache)
+
   test('caches and invalidates filtered /camps/{campId}/activities', async () => {
     const collectionIri = `/api/camps/${grgrCampId}/activities`
     const inFilterUri = `${collectionIri}?camp=%2Fcamps%2F${grgrCampId}`
@@ -356,15 +358,18 @@ test.describe('cache test: filtered /camps/{campId}/activities', () => {
         },
       ],
     })
+    expect(postRes.status()).toBe(201)
     const body = await postRes.json()
     const newActivityUri = body._links.self.href
 
-    await waitForCacheMiss(api, collectionIri)
-    await waitForCacheMiss(api, inFilterUri)
-    await waitForCacheMiss(api, excludedUri)
-    await expectCacheHit(api, inFilterUri)
-
-    await apiDelete(api, newActivityUri)
+    try {
+      await waitForCacheMiss(api, collectionIri)
+      await waitForCacheMiss(api, inFilterUri)
+      await waitForCacheMiss(api, excludedUri)
+      await expectCacheHit(api, inFilterUri)
+    } finally {
+      await apiDelete(api, newActivityUri)
+    }
 
     await waitForCacheMiss(api, inFilterUri)
     await expectCacheHit(api, inFilterUri)

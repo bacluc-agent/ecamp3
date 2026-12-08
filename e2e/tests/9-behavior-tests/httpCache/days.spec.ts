@@ -158,6 +158,8 @@ test.describe('cache test: /periods/{periodId}/days', { tag: '@mature' }, () => 
 test.describe('cache test: filtered /periods/{periodId}/days', () => {
   test.describe.configure({ mode: 'serial' })
 
+  test.beforeEach(purgeCache)
+
   test('caches and invalidates filtered /periods/{periodId}/days', async () => {
     const collectionIri = `/api/periods/${grgrPeriodId}/days`
     const inFilterUri = `${collectionIri}?period=%2Fperiods%2F${grgrPeriodId}`
@@ -178,14 +180,20 @@ test.describe('cache test: filtered /periods/{periodId}/days', () => {
     await apiGet(api, collectionIri)
     await expectCacheHit(api, collectionIri)
 
-    await apiPatch(api, periodUri, { end: addDays(period.end, 1) })
+    try {
+      const patchRes = await apiPatch(api, periodUri, {
+        end: addDays(period.end, 1),
+      })
+      expect(patchRes.ok()).toBeTruthy()
 
-    await waitForCacheMiss(api, collectionIri)
-    await waitForCacheMiss(api, inFilterUri)
-    await waitForCacheMiss(api, excludedUri)
-    await expectCacheHit(api, inFilterUri)
-
-    await apiPatch(api, periodUri, { end: period.end })
+      await waitForCacheMiss(api, collectionIri)
+      await waitForCacheMiss(api, inFilterUri)
+      await waitForCacheMiss(api, excludedUri)
+      await expectCacheHit(api, inFilterUri)
+    } finally {
+      const restoreRes = await apiPatch(api, periodUri, { end: period.end })
+      expect(restoreRes.ok()).toBeTruthy()
+    }
 
     await waitForCacheMiss(api, inFilterUri)
     await expectCacheHit(api, inFilterUri)
@@ -203,5 +211,6 @@ test.describe('cache test: filtered /periods/{periodId}/days', () => {
 
     const resB = await apiGet(api, uriB)
     expect(resB.headers()['x-cache']).toBe('MISS')
+    await expectCacheHit(api, uriB)
   })
 })
