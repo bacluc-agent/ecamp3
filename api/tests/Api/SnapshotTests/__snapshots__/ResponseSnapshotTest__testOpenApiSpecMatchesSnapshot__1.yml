@@ -8173,7 +8173,7 @@ components:
         materialItems:
           description: 'List of MaterialItems that belong to this Camp.'
           items:
-            $ref: '#/components/schemas/MaterialItem-validation.App.Validator.MaterialItemUpdateGroupSequence.jsonMergePatch'
+            $ref: '#/components/schemas/MaterialItem.jsonMergePatch'
           type: array
         materialLists:
           description: |-
@@ -25391,7 +25391,8 @@ components:
         creating or updating periods, and are not writable through the API directly.
       properties:
         cacheTags:
-          items: []
+          items:
+            type: string
           readOnly: true
           type: array
         dayOffset:
@@ -25876,7 +25877,8 @@ components:
               readOnly: true
               type: string
             cacheTags:
-              items: []
+              items:
+                type: string
               readOnly: true
               type: array
             dayOffset:
@@ -27965,157 +27967,23 @@ components:
         - done
         - materialList
       type: object
-    MaterialItem-read_validation.App.Validator.MaterialItemUpdateGroupSequence:
+    MaterialItem-write.jsonMergePatch:
       description: 'A physical item that is needed for carrying out a programme or camp.'
       properties:
         article:
           description: 'The name of the item that is required.'
           example: Volleyball
-          type: string
-        camp:
-          description: 'The Camp to which this item belongs.'
-          example: /camps/1a2b3c4d
-          format: iri-reference
-          readOnly: true
+          maxLength: 64
           type: string
         done:
           default: false
           description: 'Whether the item has been prepared and is ready to be brought to the camp.'
           example: true
           type: boolean
-        id:
-          description: 'An internal, unique, randomly generated identifier of this entity.'
-          example: 1a2b3c4d
-          readOnly: true
-          type: string
-        materialList:
-          description: |-
-            The list to which this item belongs. Lists are used to keep track of who is
-            responsible to prepare and bring the item to the camp.
-          example: /material_lists/1a2b3c4d
-          format: iri-reference
-          type:
-            - 'null'
-            - string
-        materialNode:
-          description: 'The content node to which this item belongs, if it does not belong to a period.'
-          example: /content_node/material_nodes/1a2b3c4d
-          format: iri-reference
-          type:
-            - 'null'
-            - string
-        period:
-          description: 'The period to which this item belongs, if it does not belong to a content node.'
-          example: /periods/1a2b3c4d
-          format: iri-reference
-          type:
-            - 'null'
-            - string
-        quantity:
-          description: 'The number of items or the amount in the unit of items that are required.'
-          example: 1.5
-          type:
-            - 'null'
-            - number
-        unit:
-          description: 'An optional unit for measuring the amount of items required.'
-          example: kg
-          type:
-            - 'null'
-            - string
-      type: object
-    MaterialItem-validation.App.Validator.MaterialItemUpdateGroupSequence:
-      description: 'A physical item that is needed for carrying out a programme or camp.'
-      properties:
-        article:
-          description: 'The name of the item that is required.'
-          example: Volleyball
-          type: string
-        camp:
-          description: 'The Camp to which this item belongs.'
-          example: /camps/1a2b3c4d
-          format: iri-reference
-          readOnly: true
-          type: string
-        done:
-          default: false
-          description: 'Whether the item has been prepared and is ready to be brought to the camp.'
-          example: true
-          type: boolean
-        id:
-          description: 'An internal, unique, randomly generated identifier of this entity.'
-          example: 1a2b3c4d
-          readOnly: true
-          type: string
-        materialList:
-          description: |-
-            The list to which this item belongs. Lists are used to keep track of who is
-            responsible to prepare and bring the item to the camp.
-          example: /material_lists/1a2b3c4d
-          format: iri-reference
-          type:
-            - 'null'
-            - string
-        materialNode:
-          description: 'The content node to which this item belongs, if it does not belong to a period.'
-          example: /content_node/material_nodes/1a2b3c4d
-          format: iri-reference
-          type:
-            - 'null'
-            - string
-        period:
-          description: 'The period to which this item belongs, if it does not belong to a content node.'
-          example: /periods/1a2b3c4d
-          format: iri-reference
-          type:
-            - 'null'
-            - string
-        periodMaterialItems:
-          description: |-
-            List of PeriodMaterailItems
-            one entry for each affected Period.
-          items:
-            $ref: '#/components/schemas/PeriodMaterialItem'
-          type: array
-        quantity:
-          description: 'The number of items or the amount in the unit of items that are required.'
-          example: 1.5
-          type:
-            - 'null'
-            - number
-        unit:
-          description: 'An optional unit for measuring the amount of items required.'
-          example: kg
-          type:
-            - 'null'
-            - string
-      type: object
-    MaterialItem-validation.App.Validator.MaterialItemUpdateGroupSequence.jsonMergePatch:
-      description: 'A physical item that is needed for carrying out a programme or camp.'
-      properties:
-        article:
-          description: 'The name of the item that is required.'
-          example: Volleyball
-          type: string
-        camp:
-          $ref: '#/components/schemas/Camp.jsonMergePatch'
-          description: 'The Camp to which this item belongs.'
-          example: /camps/1a2b3c4d
-          readOnly: true
-        done:
-          default: false
-          description: 'Whether the item has been prepared and is ready to be brought to the camp.'
-          example: true
-          type: boolean
-        id:
-          description: 'An internal, unique, randomly generated identifier of this entity.'
-          example: 1a2b3c4d
-          readOnly: true
-          type: string
         materialList:
           anyOf:
             -
-              $ref: '#/components/schemas/MaterialList.jsonMergePatch'
+              $ref: '#/components/schemas/MaterialList-write.jsonMergePatch'
             -
               type: 'null'
           description: |-
@@ -28125,7 +27993,7 @@ components:
         materialNode:
           anyOf:
             -
-              $ref: '#/components/schemas/MaterialNode-validation.Default_update.jsonMergePatch'
+              $ref: '#/components/schemas/MaterialNode-write_validation.Default_update.jsonMergePatch'
             -
               type: 'null'
           description: 'The content node to which this item belongs, if it does not belong to a period.'
@@ -28133,27 +28001,23 @@ components:
         period:
           anyOf:
             -
-              $ref: '#/components/schemas/Period.jsonMergePatch'
+              $ref: '#/components/schemas/Period-write.jsonMergePatch'
             -
               type: 'null'
           description: 'The period to which this item belongs, if it does not belong to a content node.'
           example: /periods/1a2b3c4d
-        periodMaterialItems:
-          description: |-
-            List of PeriodMaterailItems
-            one entry for each affected Period.
-          items:
-            $ref: '#/components/schemas/PeriodMaterialItem'
-          type: array
         quantity:
           description: 'The number of items or the amount in the unit of items that are required.'
           example: 1.5
+          exclusiveMinimum: 0
+          minimum: 0
           type:
             - 'null'
             - number
         unit:
           description: 'An optional unit for measuring the amount of items required.'
           example: kg
+          maxLength: 32
           type:
             - 'null'
             - string
@@ -28216,57 +28080,6 @@ components:
         - article
         - done
         - materialList
-      type: object
-    MaterialItem-write_validation.App.Validator.MaterialItemUpdateGroupSequence.jsonMergePatch:
-      description: 'A physical item that is needed for carrying out a programme or camp.'
-      properties:
-        article:
-          description: 'The name of the item that is required.'
-          example: Volleyball
-          type: string
-        done:
-          default: false
-          description: 'Whether the item has been prepared and is ready to be brought to the camp.'
-          example: true
-          type: boolean
-        materialList:
-          anyOf:
-            -
-              $ref: '#/components/schemas/MaterialList-write.jsonMergePatch'
-            -
-              type: 'null'
-          description: |-
-            The list to which this item belongs. Lists are used to keep track of who is
-            responsible to prepare and bring the item to the camp.
-          example: /material_lists/1a2b3c4d
-        materialNode:
-          anyOf:
-            -
-              $ref: '#/components/schemas/MaterialNode-write_validation.Default_update.jsonMergePatch'
-            -
-              type: 'null'
-          description: 'The content node to which this item belongs, if it does not belong to a period.'
-          example: /content_node/material_nodes/1a2b3c4d
-        period:
-          anyOf:
-            -
-              $ref: '#/components/schemas/Period-write.jsonMergePatch'
-            -
-              type: 'null'
-          description: 'The period to which this item belongs, if it does not belong to a content node.'
-          example: /periods/1a2b3c4d
-        quantity:
-          description: 'The number of items or the amount in the unit of items that are required.'
-          example: 1.5
-          type:
-            - 'null'
-            - number
-        unit:
-          description: 'An optional unit for measuring the amount of items required.'
-          example: kg
-          type:
-            - 'null'
-            - string
       type: object
     MaterialItem.html-read:
       description: 'A physical item that is needed for carrying out a programme or camp.'
@@ -28336,19 +28149,19 @@ components:
         - done
         - materialList
       type: object
-    MaterialItem.html-read_validation.App.Validator.MaterialItemUpdateGroupSequence:
+    MaterialItem.jsonMergePatch:
       description: 'A physical item that is needed for carrying out a programme or camp.'
       properties:
         article:
           description: 'The name of the item that is required.'
           example: Volleyball
+          maxLength: 64
           type: string
         camp:
+          $ref: '#/components/schemas/Camp.jsonMergePatch'
           description: 'The Camp to which this item belongs.'
           example: /camps/1a2b3c4d
-          format: iri-reference
           readOnly: true
-          type: string
         done:
           default: false
           description: 'Whether the item has been prepared and is ready to be brought to the camp.'
@@ -28357,40 +28170,54 @@ components:
         id:
           description: 'An internal, unique, randomly generated identifier of this entity.'
           example: 1a2b3c4d
+          maxLength: 16
           readOnly: true
           type: string
         materialList:
+          anyOf:
+            -
+              $ref: '#/components/schemas/MaterialList.jsonMergePatch'
+            -
+              type: 'null'
           description: |-
             The list to which this item belongs. Lists are used to keep track of who is
             responsible to prepare and bring the item to the camp.
           example: /material_lists/1a2b3c4d
-          format: iri-reference
-          type:
-            - 'null'
-            - string
         materialNode:
+          anyOf:
+            -
+              $ref: '#/components/schemas/MaterialNode-validation.Default_update.jsonMergePatch'
+            -
+              type: 'null'
           description: 'The content node to which this item belongs, if it does not belong to a period.'
           example: /content_node/material_nodes/1a2b3c4d
-          format: iri-reference
-          type:
-            - 'null'
-            - string
         period:
+          anyOf:
+            -
+              $ref: '#/components/schemas/Period.jsonMergePatch'
+            -
+              type: 'null'
           description: 'The period to which this item belongs, if it does not belong to a content node.'
           example: /periods/1a2b3c4d
-          format: iri-reference
-          type:
-            - 'null'
-            - string
+        periodMaterialItems:
+          description: |-
+            List of PeriodMaterailItems
+            one entry for each affected Period.
+          items:
+            $ref: '#/components/schemas/PeriodMaterialItem'
+          type: array
         quantity:
           description: 'The number of items or the amount in the unit of items that are required.'
           example: 1.5
+          exclusiveMinimum: 0
+          minimum: 0
           type:
             - 'null'
             - number
         unit:
           description: 'An optional unit for measuring the amount of items required.'
           example: kg
+          maxLength: 32
           type:
             - 'null'
             - string
@@ -28415,162 +28242,6 @@ components:
                 $ref: '#/components/schemas/Period.jsonapi.resource'
           readOnly: true
           type: array
-      type: object
-    MaterialItem.jsonapi-validation.App.Validator.MaterialItemUpdateGroupSequence:
-      properties:
-        data:
-          $ref: '#/components/schemas/MaterialItem.jsonapi-validation.App.Validator.MaterialItemUpdateGroupSequence.resource'
-        included:
-          description: 'Related resources requested via the "include" query parameter.'
-          externalDocs:
-            url: 'https://jsonapi.org/format/#fetching-includes'
-          items:
-            anyOf:
-              -
-                $ref: '#/components/schemas/Camp.jsonapi.resource'
-              -
-                $ref: '#/components/schemas/MaterialList.jsonapi.resource'
-              -
-                $ref: '#/components/schemas/MaterialNode.jsonapi.resource'
-              -
-                $ref: '#/components/schemas/Period.jsonapi.resource'
-          readOnly: true
-          type: array
-      type: object
-    MaterialItem.jsonapi-validation.App.Validator.MaterialItemUpdateGroupSequence.input:
-      properties:
-        data:
-          $ref: '#/components/schemas/MaterialItem.jsonapi-validation.App.Validator.MaterialItemUpdateGroupSequence.input.resource'
-      type: object
-    MaterialItem.jsonapi-validation.App.Validator.MaterialItemUpdateGroupSequence.input.resource:
-      properties:
-        attributes:
-          properties:
-            _id:
-              description: 'An internal, unique, randomly generated identifier of this entity.'
-              example: 1a2b3c4d
-              readOnly: true
-              type: string
-            article:
-              description: 'The name of the item that is required.'
-              example: Volleyball
-              type: string
-            done:
-              default: false
-              description: 'Whether the item has been prepared and is ready to be brought to the camp.'
-              example: true
-              type: boolean
-            periodMaterialItems:
-              description: |-
-                List of PeriodMaterailItems
-                one entry for each affected Period.
-              items:
-                $ref: '#/components/schemas/PeriodMaterialItem'
-              type: array
-            quantity:
-              description: 'The number of items or the amount in the unit of items that are required.'
-              example: 1.5
-              type:
-                - 'null'
-                - number
-            unit:
-              description: 'An optional unit for measuring the amount of items required.'
-              example: kg
-              type:
-                - 'null'
-                - string
-          type: object
-        id:
-          type: string
-        relationships:
-          properties:
-            camp:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-            materialList:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-            materialNode:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-            period:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-          type: object
-        type:
-          type: string
-      required:
-        - id
-        - type
-      type: object
-    MaterialItem.jsonapi-validation.App.Validator.MaterialItemUpdateGroupSequence.resource:
-      properties:
-        attributes:
-          properties:
-            _id:
-              description: 'An internal, unique, randomly generated identifier of this entity.'
-              example: 1a2b3c4d
-              readOnly: true
-              type: string
-            article:
-              description: 'The name of the item that is required.'
-              example: Volleyball
-              type: string
-            done:
-              default: false
-              description: 'Whether the item has been prepared and is ready to be brought to the camp.'
-              example: true
-              type: boolean
-            periodMaterialItems:
-              description: |-
-                List of PeriodMaterailItems
-                one entry for each affected Period.
-              items:
-                $ref: '#/components/schemas/PeriodMaterialItem'
-              type: array
-            quantity:
-              description: 'The number of items or the amount in the unit of items that are required.'
-              example: 1.5
-              type:
-                - 'null'
-                - number
-            unit:
-              description: 'An optional unit for measuring the amount of items required.'
-              example: kg
-              type:
-                - 'null'
-                - string
-          type: object
-        id:
-          type: string
-        relationships:
-          properties:
-            camp:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-            materialList:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-            materialNode:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-            period:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-          type: object
-        type:
-          type: string
-      required:
-        - id
-        - type
       type: object
     MaterialItem.jsonapi.input:
       properties:
@@ -28644,6 +28315,7 @@ components:
         type:
           type: string
       required:
+        - id
         - type
       type: object
     MaterialItem.jsonapi.resource:
@@ -28720,20 +28392,6 @@ components:
       allOf:
         -
           $ref: '#/components/schemas/MaterialItem-read'
-        -
-          properties:
-            _links:
-              properties:
-                self:
-                  properties: { href: { format: iri-reference, type: string } }
-                  type: object
-              type: object
-          type: object
-      description: 'A physical item that is needed for carrying out a programme or camp.'
-    MaterialItem.jsonhal-read_validation.App.Validator.MaterialItemUpdateGroupSequence:
-      allOf:
-        -
-          $ref: '#/components/schemas/MaterialItem-read_validation.App.Validator.MaterialItemUpdateGroupSequence'
         -
           properties:
             _links:
@@ -28828,69 +28486,6 @@ components:
             - article
             - done
             - materialList
-          type: object
-      description: 'A physical item that is needed for carrying out a programme or camp.'
-    MaterialItem.jsonld-read_validation.App.Validator.MaterialItemUpdateGroupSequence:
-      allOf:
-        -
-          $ref: '#/components/schemas/HydraItemBaseSchema'
-        -
-          properties:
-            article:
-              description: 'The name of the item that is required.'
-              example: Volleyball
-              type: string
-            camp:
-              description: 'The Camp to which this item belongs.'
-              example: /camps/1a2b3c4d
-              format: iri-reference
-              readOnly: true
-              type: string
-            done:
-              default: false
-              description: 'Whether the item has been prepared and is ready to be brought to the camp.'
-              example: true
-              type: boolean
-            id:
-              description: 'An internal, unique, randomly generated identifier of this entity.'
-              example: 1a2b3c4d
-              readOnly: true
-              type: string
-            materialList:
-              description: |-
-                The list to which this item belongs. Lists are used to keep track of who is
-                responsible to prepare and bring the item to the camp.
-              example: /material_lists/1a2b3c4d
-              format: iri-reference
-              type:
-                - 'null'
-                - string
-            materialNode:
-              description: 'The content node to which this item belongs, if it does not belong to a period.'
-              example: /content_node/material_nodes/1a2b3c4d
-              format: iri-reference
-              type:
-                - 'null'
-                - string
-            period:
-              description: 'The period to which this item belongs, if it does not belong to a content node.'
-              example: /periods/1a2b3c4d
-              format: iri-reference
-              type:
-                - 'null'
-                - string
-            quantity:
-              description: 'The number of items or the amount in the unit of items that are required.'
-              example: 1.5
-              type:
-                - 'null'
-                - number
-            unit:
-              description: 'An optional unit for measuring the amount of items required.'
-              example: kg
-              type:
-                - 'null'
-                - string
           type: object
       description: 'A physical item that is needed for carrying out a programme or camp.'
     MaterialList:
@@ -29257,7 +28852,7 @@ components:
           description: 'The items that are part of this list.'
           example: '["/material_items/1a2b3c4d"]'
           items:
-            $ref: '#/components/schemas/MaterialItem-validation.App.Validator.MaterialItemUpdateGroupSequence.jsonMergePatch'
+            $ref: '#/components/schemas/MaterialItem.jsonMergePatch'
           readOnly: true
           type: array
         name:
@@ -36716,7 +36311,7 @@ components:
             activities.
           example: '["/material_items/1a2b3c4d"]'
           items:
-            $ref: '#/components/schemas/MaterialItem-validation.App.Validator.MaterialItemUpdateGroupSequence.jsonMergePatch'
+            $ref: '#/components/schemas/MaterialItem.jsonMergePatch'
           readOnly: true
           type: array
         moveScheduleEntries:
@@ -41639,7 +41234,8 @@ components:
               type: 'null'
           readOnly: true
         cacheTags:
-          items: []
+          items:
+            type: string
           readOnly: true
           type: array
         day:
@@ -42252,105 +41848,6 @@ components:
         - end
         - start
       type: object
-    ScheduleEntry-read_ScheduleEntry.Activity_validation.App.Validator.ScheduleEntryPostGroupSequence:
-      description: |-
-        A calendar event in a period of the camp, at which some activity will take place. The start time
-        is specified as an offset in minutes from the period's start time.
-      properties:
-        activity:
-          anyOf:
-            -
-              $ref: '#/components/schemas/Activity-read_ScheduleEntry.Activity'
-            -
-              type: 'null'
-          readOnly: true
-        day:
-          description: 'The day on which this schedule entry starts.'
-          example: /days/1a2b3c4d
-          format: iri-reference
-          readOnly: true
-          type:
-            - 'null'
-            - string
-        dayNumber:
-          description: 'The day number of the day on which this schedule entry starts.'
-          example: '1'
-          readOnly: true
-          type: integer
-        end:
-          description: 'End date and time of the schedule entry.'
-          example: '2022-01-02T01:30:00+00:00'
-          format: date-time
-          type: string
-        id:
-          description: 'An internal, unique, randomly generated identifier of this entity.'
-          example: 1a2b3c4d
-          readOnly: true
-          type: string
-        left:
-          default: 0
-          description: |-
-            When rendering a period in a calendar view: Specifies how far offset the rendered calendar event
-            should be from the left border of the day column, as a fractional amount of the width of the whole
-            day. This is useful to arrange multiple overlapping schedule entries such that all of them are
-            visible. Should be a decimal number between 0 and 1, and left+width should not exceed 1, but the
-            API currently does not enforce this.
-          example: 0.6
-          type:
-            - 'null'
-            - number
-        number:
-          description: |-
-            Uniquely identifies this schedule entry in the period. This uses the day number, followed
-            by a period, followed by the cardinal number of the schedule entry in the numbering scheme
-            defined by the activity's category.
-          example: 1.b
-          readOnly: true
-          type: string
-        period:
-          description: 'The time period which this schedule entry is part of. Must belong to the same camp as the activity.'
-          example: /periods/1a2b3c4d
-          format: iri-reference
-          type: string
-        scheduleEntryNumber:
-          description: |-
-            The cardinal number of this schedule entry, when chronologically ordering all
-            schedule entries WITH THE SAME NUMBERING STYLE that start on the same day. I.e. if
-            the schedule entry is the second entry with roman numbering on a given day, its
-            number will be 2.
-          example: '2'
-          readOnly: true
-          type: integer
-        start:
-          description: 'Start date and time of the schedule entry.'
-          example: '2022-01-02T00:00:00+00:00'
-          format: date-time
-          type: string
-        width:
-          default: 1
-          description: |-
-            When rendering a period in a calendar view: Specifies how wide the rendered calendar event should
-            be, as a fractional amount of the width of the whole day. This is useful to arrange multiple
-            overlapping schedule entries such that all of them are visible. Should be a decimal number
-            between 0 and 1, and left+width should not exceed 1, but the API currently does not enforce this.
-          example: 0.4
-          type:
-            - 'null'
-            - number
-        ysPhysicalActivityDurationMinutes:
-          description: |-
-            The J+S physical activity duration ("Bewegungszeit") in minutes during this schedule entry. Null
-            if not specified. Each schedule entry of an activity has its own value, because e.g. a repeated
-            activity or an activity split into multiple schedule entries may contain different amounts of
-            physical activity.
-          example: 60
-          type:
-            - integer
-            - 'null'
-      required:
-        - end
-        - start
-      type: object
     ScheduleEntry-read_validation.delete_ScheduleEntry.delete:
       description: |-
         A calendar event in a period of the camp, at which some activity will take place. The start time
@@ -42450,130 +41947,6 @@ components:
         - end
         - start
       type: object
-    ScheduleEntry-validation.App.Validator.ScheduleEntryPostGroupSequence:
-      description: |-
-        A calendar event in a period of the camp, at which some activity will take place. The start time
-        is specified as an offset in minutes from the period's start time.
-      properties:
-        _end:
-          format: date-time
-          type:
-            - 'null'
-            - string
-        _start:
-          description: |-
-            internal cache of 'start' and 'end' property during denormalization
-            this is necessary in case period is denormalized after 'start' or 'end'.
-          format: date-time
-          type:
-            - 'null'
-            - string
-        activity:
-          anyOf:
-            -
-              $ref: '#/components/schemas/Activity'
-            -
-              type: 'null'
-          readOnly: true
-        cacheTags:
-          items: []
-          readOnly: true
-          type: array
-        day:
-          description: 'The day on which this schedule entry starts.'
-          example: /days/1a2b3c4d
-          format: iri-reference
-          readOnly: true
-          type:
-            - 'null'
-            - string
-        dayNumber:
-          description: 'The day number of the day on which this schedule entry starts.'
-          example: '1'
-          readOnly: true
-          type: integer
-        end:
-          description: 'End date and time of the schedule entry.'
-          example: '2022-01-02T01:30:00+00:00'
-          format: date-time
-          type: string
-        endOffset:
-          default: 60
-          description: 'The offset in minutes between start of the period and end of this scheduleEntry.'
-          type: integer
-        id:
-          description: 'An internal, unique, randomly generated identifier of this entity.'
-          example: 1a2b3c4d
-          readOnly: true
-          type: string
-        left:
-          default: 0
-          description: |-
-            When rendering a period in a calendar view: Specifies how far offset the rendered calendar event
-            should be from the left border of the day column, as a fractional amount of the width of the whole
-            day. This is useful to arrange multiple overlapping schedule entries such that all of them are
-            visible. Should be a decimal number between 0 and 1, and left+width should not exceed 1, but the
-            API currently does not enforce this.
-          example: 0.6
-          type:
-            - 'null'
-            - number
-        number:
-          description: |-
-            Uniquely identifies this schedule entry in the period. This uses the day number, followed
-            by a period, followed by the cardinal number of the schedule entry in the numbering scheme
-            defined by the activity's category.
-          example: 1.b
-          readOnly: true
-          type: string
-        period:
-          description: 'The time period which this schedule entry is part of. Must belong to the same camp as the activity.'
-          example: /periods/1a2b3c4d
-          format: iri-reference
-          type: string
-        scheduleEntryNumber:
-          description: |-
-            The cardinal number of this schedule entry, when chronologically ordering all
-            schedule entries WITH THE SAME NUMBERING STYLE that start on the same day. I.e. if
-            the schedule entry is the second entry with roman numbering on a given day, its
-            number will be 2.
-          example: '2'
-          readOnly: true
-          type: integer
-        start:
-          description: 'Start date and time of the schedule entry.'
-          example: '2022-01-02T00:00:00+00:00'
-          format: date-time
-          type: string
-        startOffset:
-          default: 0
-          description: 'The offset in minutes between start of the period and start of this scheduleEntry.'
-          type: integer
-        width:
-          default: 1
-          description: |-
-            When rendering a period in a calendar view: Specifies how wide the rendered calendar event should
-            be, as a fractional amount of the width of the whole day. This is useful to arrange multiple
-            overlapping schedule entries such that all of them are visible. Should be a decimal number
-            between 0 and 1, and left+width should not exceed 1, but the API currently does not enforce this.
-          example: 0.4
-          type:
-            - 'null'
-            - number
-        ysPhysicalActivityDurationMinutes:
-          description: |-
-            The J+S physical activity duration ("Bewegungszeit") in minutes during this schedule entry. Null
-            if not specified. Each schedule entry of an activity has its own value, because e.g. a repeated
-            activity or an activity split into multiple schedule entries may contain different amounts of
-            physical activity.
-          example: 60
-          type:
-            - integer
-            - 'null'
-      required:
-        - end
-        - start
-      type: object
     ScheduleEntry-validation.delete_ScheduleEntry.delete:
       description: |-
         A calendar event in a period of the camp, at which some activity will take place. The start time
@@ -42600,7 +41973,8 @@ components:
               type: 'null'
           readOnly: true
         cacheTags:
-          items: []
+          items:
+            type: string
           readOnly: true
           type: array
         day:
@@ -42759,6 +42133,77 @@ components:
             - integer
             - 'null'
       type: object
+    ScheduleEntry-write_create:
+      description: |-
+        A calendar event in a period of the camp, at which some activity will take place. The start time
+        is specified as an offset in minutes from the period's start time.
+      properties:
+        activity:
+          $ref: '#/components/schemas/Activity-write_create_validation.Default_update.jsonMergePatch'
+          description: |-
+            The activity that will take place at the time defined by this schedule entry. Can not be changed
+            once the schedule entry is created.
+          example: /activities/1a2b3c4d
+        end:
+          description: 'End date and time of the schedule entry.'
+          example: '2022-01-02T01:30:00+00:00'
+          format: date-time
+          type: string
+        left:
+          default: 0
+          description: |-
+            When rendering a period in a calendar view: Specifies how far offset the rendered calendar event
+            should be from the left border of the day column, as a fractional amount of the width of the whole
+            day. This is useful to arrange multiple overlapping schedule entries such that all of them are
+            visible. Should be a decimal number between 0 and 1, and left+width should not exceed 1, but the
+            API currently does not enforce this.
+          example: 0.6
+          type:
+            - 'null'
+            - number
+        period:
+          $ref: '#/components/schemas/Period-write_create.jsonMergePatch'
+          description: 'The time period which this schedule entry is part of. Must belong to the same camp as the activity.'
+          example: /periods/1a2b3c4d
+        start:
+          description: 'Start date and time of the schedule entry.'
+          example: '2022-01-02T00:00:00+00:00'
+          format: date-time
+          type: string
+        width:
+          default: 1
+          description: |-
+            When rendering a period in a calendar view: Specifies how wide the rendered calendar event should
+            be, as a fractional amount of the width of the whole day. This is useful to arrange multiple
+            overlapping schedule entries such that all of them are visible. Should be a decimal number
+            between 0 and 1, and left+width should not exceed 1, but the API currently does not enforce this.
+          example: 0.4
+          type:
+            - 'null'
+            - number
+        ysPhysicalActivityDurationMinutes:
+          description: |-
+            The J+S physical activity duration ("Bewegungszeit") in minutes during this schedule entry. Null
+            if not specified. Each schedule entry of an activity has its own value, because e.g. a repeated
+            activity or an activity split into multiple schedule entries may contain different amounts of
+            physical activity.
+          enum:
+            - 105
+            - 120
+            - 30
+            - 45
+            - 60
+            - 75
+            - 90
+          example: 60
+          type:
+            - integer
+            - 'null'
+      required:
+        - activity
+        - end
+        - start
+      type: object
     ScheduleEntry-write_create.jsonMergePatch:
       description: |-
         A calendar event in a period of the camp, at which some activity will take place. The start time
@@ -42825,68 +42270,6 @@ components:
           type:
             - integer
             - 'null'
-      type: object
-    ScheduleEntry-write_create_validation.App.Validator.ScheduleEntryPostGroupSequence:
-      description: |-
-        A calendar event in a period of the camp, at which some activity will take place. The start time
-        is specified as an offset in minutes from the period's start time.
-      properties:
-        activity:
-          $ref: '#/components/schemas/Activity-write_create_validation.Default_update.jsonMergePatch'
-          description: |-
-            The activity that will take place at the time defined by this schedule entry. Can not be changed
-            once the schedule entry is created.
-          example: /activities/1a2b3c4d
-        end:
-          description: 'End date and time of the schedule entry.'
-          example: '2022-01-02T01:30:00+00:00'
-          format: date-time
-          type: string
-        left:
-          default: 0
-          description: |-
-            When rendering a period in a calendar view: Specifies how far offset the rendered calendar event
-            should be from the left border of the day column, as a fractional amount of the width of the whole
-            day. This is useful to arrange multiple overlapping schedule entries such that all of them are
-            visible. Should be a decimal number between 0 and 1, and left+width should not exceed 1, but the
-            API currently does not enforce this.
-          example: 0.6
-          type:
-            - 'null'
-            - number
-        period:
-          $ref: '#/components/schemas/Period-write_create.jsonMergePatch'
-          description: 'The time period which this schedule entry is part of. Must belong to the same camp as the activity.'
-          example: /periods/1a2b3c4d
-        start:
-          description: 'Start date and time of the schedule entry.'
-          example: '2022-01-02T00:00:00+00:00'
-          format: date-time
-          type: string
-        width:
-          default: 1
-          description: |-
-            When rendering a period in a calendar view: Specifies how wide the rendered calendar event should
-            be, as a fractional amount of the width of the whole day. This is useful to arrange multiple
-            overlapping schedule entries such that all of them are visible. Should be a decimal number
-            between 0 and 1, and left+width should not exceed 1, but the API currently does not enforce this.
-          example: 0.4
-          type:
-            - 'null'
-            - number
-        ysPhysicalActivityDurationMinutes:
-          description: |-
-            The J+S physical activity duration ("Bewegungszeit") in minutes during this schedule entry. Null
-            if not specified. Each schedule entry of an activity has its own value, because e.g. a repeated
-            activity or an activity split into multiple schedule entries may contain different amounts of
-            physical activity.
-          example: 60
-          type:
-            - integer
-            - 'null'
-      required:
-        - end
-        - start
       type: object
     ScheduleEntry.html-read:
       description: |-
@@ -43324,105 +42707,6 @@ components:
         - end
         - start
       type: object
-    ScheduleEntry.html-read_ScheduleEntry.Activity_validation.App.Validator.ScheduleEntryPostGroupSequence:
-      description: |-
-        A calendar event in a period of the camp, at which some activity will take place. The start time
-        is specified as an offset in minutes from the period's start time.
-      properties:
-        activity:
-          anyOf:
-            -
-              $ref: '#/components/schemas/Activity.html-read_ScheduleEntry.Activity'
-            -
-              type: 'null'
-          readOnly: true
-        day:
-          description: 'The day on which this schedule entry starts.'
-          example: /days/1a2b3c4d
-          format: iri-reference
-          readOnly: true
-          type:
-            - 'null'
-            - string
-        dayNumber:
-          description: 'The day number of the day on which this schedule entry starts.'
-          example: '1'
-          readOnly: true
-          type: integer
-        end:
-          description: 'End date and time of the schedule entry.'
-          example: '2022-01-02T01:30:00+00:00'
-          format: date-time
-          type: string
-        id:
-          description: 'An internal, unique, randomly generated identifier of this entity.'
-          example: 1a2b3c4d
-          readOnly: true
-          type: string
-        left:
-          default: 0
-          description: |-
-            When rendering a period in a calendar view: Specifies how far offset the rendered calendar event
-            should be from the left border of the day column, as a fractional amount of the width of the whole
-            day. This is useful to arrange multiple overlapping schedule entries such that all of them are
-            visible. Should be a decimal number between 0 and 1, and left+width should not exceed 1, but the
-            API currently does not enforce this.
-          example: 0.6
-          type:
-            - 'null'
-            - number
-        number:
-          description: |-
-            Uniquely identifies this schedule entry in the period. This uses the day number, followed
-            by a period, followed by the cardinal number of the schedule entry in the numbering scheme
-            defined by the activity's category.
-          example: 1.b
-          readOnly: true
-          type: string
-        period:
-          description: 'The time period which this schedule entry is part of. Must belong to the same camp as the activity.'
-          example: /periods/1a2b3c4d
-          format: iri-reference
-          type: string
-        scheduleEntryNumber:
-          description: |-
-            The cardinal number of this schedule entry, when chronologically ordering all
-            schedule entries WITH THE SAME NUMBERING STYLE that start on the same day. I.e. if
-            the schedule entry is the second entry with roman numbering on a given day, its
-            number will be 2.
-          example: '2'
-          readOnly: true
-          type: integer
-        start:
-          description: 'Start date and time of the schedule entry.'
-          example: '2022-01-02T00:00:00+00:00'
-          format: date-time
-          type: string
-        width:
-          default: 1
-          description: |-
-            When rendering a period in a calendar view: Specifies how wide the rendered calendar event should
-            be, as a fractional amount of the width of the whole day. This is useful to arrange multiple
-            overlapping schedule entries such that all of them are visible. Should be a decimal number
-            between 0 and 1, and left+width should not exceed 1, but the API currently does not enforce this.
-          example: 0.4
-          type:
-            - 'null'
-            - number
-        ysPhysicalActivityDurationMinutes:
-          description: |-
-            The J+S physical activity duration ("Bewegungszeit") in minutes during this schedule entry. Null
-            if not specified. Each schedule entry of an activity has its own value, because e.g. a repeated
-            activity or an activity split into multiple schedule entries may contain different amounts of
-            physical activity.
-          example: 60
-          type:
-            - integer
-            - 'null'
-      required:
-        - end
-        - start
-      type: object
     ScheduleEntry.html-read_validation.delete_ScheduleEntry.delete:
       description: |-
         A calendar event in a period of the camp, at which some activity will take place. The start time
@@ -43548,7 +42832,8 @@ components:
               type: 'null'
           readOnly: true
         cacheTags:
-          items: []
+          items:
+            type: string
           readOnly: true
           type: array
         day:
@@ -43671,275 +42956,6 @@ components:
           readOnly: true
           type: array
       type: object
-    ScheduleEntry.jsonapi-validation.App.Validator.ScheduleEntryPostGroupSequence:
-      properties:
-        data:
-          $ref: '#/components/schemas/ScheduleEntry.jsonapi-validation.App.Validator.ScheduleEntryPostGroupSequence.resource'
-        included:
-          description: 'Related resources requested via the "include" query parameter.'
-          externalDocs:
-            url: 'https://jsonapi.org/format/#fetching-includes'
-          items:
-            anyOf:
-              -
-                $ref: '#/components/schemas/Activity.jsonapi.resource'
-              -
-                $ref: '#/components/schemas/Day.jsonapi.resource'
-              -
-                $ref: '#/components/schemas/Period.jsonapi.resource'
-          readOnly: true
-          type: array
-      type: object
-    ScheduleEntry.jsonapi-validation.App.Validator.ScheduleEntryPostGroupSequence.input:
-      properties:
-        data:
-          $ref: '#/components/schemas/ScheduleEntry.jsonapi-validation.App.Validator.ScheduleEntryPostGroupSequence.input.resource'
-      type: object
-    ScheduleEntry.jsonapi-validation.App.Validator.ScheduleEntryPostGroupSequence.input.resource:
-      properties:
-        attributes:
-          properties:
-            _end:
-              format: date-time
-              type:
-                - 'null'
-                - string
-            _id:
-              description: 'An internal, unique, randomly generated identifier of this entity.'
-              example: 1a2b3c4d
-              readOnly: true
-              type: string
-            _start:
-              description: |-
-                internal cache of 'start' and 'end' property during denormalization
-                this is necessary in case period is denormalized after 'start' or 'end'.
-              format: date-time
-              type:
-                - 'null'
-                - string
-            cacheTags:
-              items: []
-              readOnly: true
-              type: array
-            dayNumber:
-              description: 'The day number of the day on which this schedule entry starts.'
-              example: '1'
-              readOnly: true
-              type: integer
-            end:
-              description: 'End date and time of the schedule entry.'
-              example: '2022-01-02T01:30:00+00:00'
-              format: date-time
-              type: string
-            endOffset:
-              default: 60
-              description: 'The offset in minutes between start of the period and end of this scheduleEntry.'
-              type: integer
-            left:
-              default: 0
-              description: |-
-                When rendering a period in a calendar view: Specifies how far offset the rendered calendar event
-                should be from the left border of the day column, as a fractional amount of the width of the whole
-                day. This is useful to arrange multiple overlapping schedule entries such that all of them are
-                visible. Should be a decimal number between 0 and 1, and left+width should not exceed 1, but the
-                API currently does not enforce this.
-              example: 0.6
-              type:
-                - 'null'
-                - number
-            number:
-              description: |-
-                Uniquely identifies this schedule entry in the period. This uses the day number, followed
-                by a period, followed by the cardinal number of the schedule entry in the numbering scheme
-                defined by the activity's category.
-              example: 1.b
-              readOnly: true
-              type: string
-            scheduleEntryNumber:
-              description: |-
-                The cardinal number of this schedule entry, when chronologically ordering all
-                schedule entries WITH THE SAME NUMBERING STYLE that start on the same day. I.e. if
-                the schedule entry is the second entry with roman numbering on a given day, its
-                number will be 2.
-              example: '2'
-              readOnly: true
-              type: integer
-            start:
-              description: 'Start date and time of the schedule entry.'
-              example: '2022-01-02T00:00:00+00:00'
-              format: date-time
-              type: string
-            startOffset:
-              default: 0
-              description: 'The offset in minutes between start of the period and start of this scheduleEntry.'
-              type: integer
-            width:
-              default: 1
-              description: |-
-                When rendering a period in a calendar view: Specifies how wide the rendered calendar event should
-                be, as a fractional amount of the width of the whole day. This is useful to arrange multiple
-                overlapping schedule entries such that all of them are visible. Should be a decimal number
-                between 0 and 1, and left+width should not exceed 1, but the API currently does not enforce this.
-              example: 0.4
-              type:
-                - 'null'
-                - number
-            ysPhysicalActivityDurationMinutes:
-              description: |-
-                The J+S physical activity duration ("Bewegungszeit") in minutes during this schedule entry. Null
-                if not specified. Each schedule entry of an activity has its own value, because e.g. a repeated
-                activity or an activity split into multiple schedule entries may contain different amounts of
-                physical activity.
-              example: 60
-              type:
-                - integer
-                - 'null'
-          type: object
-        id:
-          type: string
-        relationships:
-          properties:
-            activity:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-            day:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-            period:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-          type: object
-        type:
-          type: string
-      required:
-        - type
-      type: object
-    ScheduleEntry.jsonapi-validation.App.Validator.ScheduleEntryPostGroupSequence.resource:
-      properties:
-        attributes:
-          properties:
-            _end:
-              format: date-time
-              type:
-                - 'null'
-                - string
-            _id:
-              description: 'An internal, unique, randomly generated identifier of this entity.'
-              example: 1a2b3c4d
-              readOnly: true
-              type: string
-            _start:
-              description: |-
-                internal cache of 'start' and 'end' property during denormalization
-                this is necessary in case period is denormalized after 'start' or 'end'.
-              format: date-time
-              type:
-                - 'null'
-                - string
-            cacheTags:
-              items: []
-              readOnly: true
-              type: array
-            dayNumber:
-              description: 'The day number of the day on which this schedule entry starts.'
-              example: '1'
-              readOnly: true
-              type: integer
-            end:
-              description: 'End date and time of the schedule entry.'
-              example: '2022-01-02T01:30:00+00:00'
-              format: date-time
-              type: string
-            endOffset:
-              default: 60
-              description: 'The offset in minutes between start of the period and end of this scheduleEntry.'
-              type: integer
-            left:
-              default: 0
-              description: |-
-                When rendering a period in a calendar view: Specifies how far offset the rendered calendar event
-                should be from the left border of the day column, as a fractional amount of the width of the whole
-                day. This is useful to arrange multiple overlapping schedule entries such that all of them are
-                visible. Should be a decimal number between 0 and 1, and left+width should not exceed 1, but the
-                API currently does not enforce this.
-              example: 0.6
-              type:
-                - 'null'
-                - number
-            number:
-              description: |-
-                Uniquely identifies this schedule entry in the period. This uses the day number, followed
-                by a period, followed by the cardinal number of the schedule entry in the numbering scheme
-                defined by the activity's category.
-              example: 1.b
-              readOnly: true
-              type: string
-            scheduleEntryNumber:
-              description: |-
-                The cardinal number of this schedule entry, when chronologically ordering all
-                schedule entries WITH THE SAME NUMBERING STYLE that start on the same day. I.e. if
-                the schedule entry is the second entry with roman numbering on a given day, its
-                number will be 2.
-              example: '2'
-              readOnly: true
-              type: integer
-            start:
-              description: 'Start date and time of the schedule entry.'
-              example: '2022-01-02T00:00:00+00:00'
-              format: date-time
-              type: string
-            startOffset:
-              default: 0
-              description: 'The offset in minutes between start of the period and start of this scheduleEntry.'
-              type: integer
-            width:
-              default: 1
-              description: |-
-                When rendering a period in a calendar view: Specifies how wide the rendered calendar event should
-                be, as a fractional amount of the width of the whole day. This is useful to arrange multiple
-                overlapping schedule entries such that all of them are visible. Should be a decimal number
-                between 0 and 1, and left+width should not exceed 1, but the API currently does not enforce this.
-              example: 0.4
-              type:
-                - 'null'
-                - number
-            ysPhysicalActivityDurationMinutes:
-              description: |-
-                The J+S physical activity duration ("Bewegungszeit") in minutes during this schedule entry. Null
-                if not specified. Each schedule entry of an activity has its own value, because e.g. a repeated
-                activity or an activity split into multiple schedule entries may contain different amounts of
-                physical activity.
-              example: 60
-              type:
-                - integer
-                - 'null'
-          type: object
-        id:
-          type: string
-        relationships:
-          properties:
-            activity:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-            day:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-            period:
-              properties:
-                data:
-                  oneOf: [{ properties: { id: { format: iri-reference, type: string }, type: { type: string } }, required: [id, type], type: object }, { type: 'null' }]
-          type: object
-        type:
-          type: string
-      required:
-        - id
-        - type
-      type: object
     ScheduleEntry.jsonapi-validation.delete_ScheduleEntry.delete:
       properties:
         data:
@@ -43982,7 +42998,8 @@ components:
                 - 'null'
                 - string
             cacheTags:
-              items: []
+              items:
+                type: string
               readOnly: true
               type: array
             dayNumber:
@@ -44111,7 +43128,8 @@ components:
                 - 'null'
                 - string
             cacheTags:
-              items: []
+              items:
+                type: string
               readOnly: true
               type: array
             dayNumber:
@@ -44243,7 +43261,8 @@ components:
                 - 'null'
                 - string
             cacheTags:
-              items: []
+              items:
+                type: string
               readOnly: true
               type: array
             dayNumber:
@@ -44383,22 +43402,6 @@ components:
       description: |-
         A calendar event in a period of the camp, at which some activity will take place. The start time
         is specified as an offset in minutes from the period's start time.
-    ScheduleEntry.jsonhal-read_ScheduleEntry.Activity_validation.App.Validator.ScheduleEntryPostGroupSequence:
-      allOf:
-        -
-          $ref: '#/components/schemas/ScheduleEntry-read_ScheduleEntry.Activity_validation.App.Validator.ScheduleEntryPostGroupSequence'
-        -
-          properties:
-            _links:
-              properties:
-                self:
-                  properties: { href: { format: iri-reference, type: string } }
-                  type: object
-              type: object
-          type: object
-      description: |-
-        A calendar event in a period of the camp, at which some activity will take place. The start time
-        is specified as an offset in minutes from the period's start time.
     ScheduleEntry.jsonhal-read_validation.delete_ScheduleEntry.delete:
       allOf:
         -
@@ -44415,10 +43418,10 @@ components:
       description: |-
         A calendar event in a period of the camp, at which some activity will take place. The start time
         is specified as an offset in minutes from the period's start time.
-    ScheduleEntry.jsonhal-write_create_validation.App.Validator.ScheduleEntryPostGroupSequence:
+    ScheduleEntry.jsonhal-write_create:
       allOf:
         -
-          $ref: '#/components/schemas/ScheduleEntry-write_create_validation.App.Validator.ScheduleEntryPostGroupSequence'
+          $ref: '#/components/schemas/ScheduleEntry-write_create'
         -
           properties:
             _links:
@@ -44877,109 +43880,6 @@ components:
                 - 'null'
           required:
             - activity
-            - end
-            - start
-          type: object
-      description: |-
-        A calendar event in a period of the camp, at which some activity will take place. The start time
-        is specified as an offset in minutes from the period's start time.
-    ScheduleEntry.jsonld-read_ScheduleEntry.Activity_validation.App.Validator.ScheduleEntryPostGroupSequence:
-      allOf:
-        -
-          $ref: '#/components/schemas/HydraItemBaseSchema'
-        -
-          properties:
-            activity:
-              anyOf:
-                -
-                  $ref: '#/components/schemas/Activity.jsonld-read_ScheduleEntry.Activity'
-                -
-                  type: 'null'
-              readOnly: true
-            day:
-              description: 'The day on which this schedule entry starts.'
-              example: /days/1a2b3c4d
-              format: iri-reference
-              readOnly: true
-              type:
-                - 'null'
-                - string
-            dayNumber:
-              description: 'The day number of the day on which this schedule entry starts.'
-              example: '1'
-              readOnly: true
-              type: integer
-            end:
-              description: 'End date and time of the schedule entry.'
-              example: '2022-01-02T01:30:00+00:00'
-              format: date-time
-              type: string
-            id:
-              description: 'An internal, unique, randomly generated identifier of this entity.'
-              example: 1a2b3c4d
-              readOnly: true
-              type: string
-            left:
-              default: 0
-              description: |-
-                When rendering a period in a calendar view: Specifies how far offset the rendered calendar event
-                should be from the left border of the day column, as a fractional amount of the width of the whole
-                day. This is useful to arrange multiple overlapping schedule entries such that all of them are
-                visible. Should be a decimal number between 0 and 1, and left+width should not exceed 1, but the
-                API currently does not enforce this.
-              example: 0.6
-              type:
-                - 'null'
-                - number
-            number:
-              description: |-
-                Uniquely identifies this schedule entry in the period. This uses the day number, followed
-                by a period, followed by the cardinal number of the schedule entry in the numbering scheme
-                defined by the activity's category.
-              example: 1.b
-              readOnly: true
-              type: string
-            period:
-              description: 'The time period which this schedule entry is part of. Must belong to the same camp as the activity.'
-              example: /periods/1a2b3c4d
-              format: iri-reference
-              type: string
-            scheduleEntryNumber:
-              description: |-
-                The cardinal number of this schedule entry, when chronologically ordering all
-                schedule entries WITH THE SAME NUMBERING STYLE that start on the same day. I.e. if
-                the schedule entry is the second entry with roman numbering on a given day, its
-                number will be 2.
-              example: '2'
-              readOnly: true
-              type: integer
-            start:
-              description: 'Start date and time of the schedule entry.'
-              example: '2022-01-02T00:00:00+00:00'
-              format: date-time
-              type: string
-            width:
-              default: 1
-              description: |-
-                When rendering a period in a calendar view: Specifies how wide the rendered calendar event should
-                be, as a fractional amount of the width of the whole day. This is useful to arrange multiple
-                overlapping schedule entries such that all of them are visible. Should be a decimal number
-                between 0 and 1, and left+width should not exceed 1, but the API currently does not enforce this.
-              example: 0.4
-              type:
-                - 'null'
-                - number
-            ysPhysicalActivityDurationMinutes:
-              description: |-
-                The J+S physical activity duration ("Bewegungszeit") in minutes during this schedule entry. Null
-                if not specified. Each schedule entry of an activity has its own value, because e.g. a repeated
-                activity or an activity split into multiple schedule entries may contain different amounts of
-                physical activity.
-              example: 60
-              type:
-                - integer
-                - 'null'
-          required:
             - end
             - start
           type: object
@@ -49024,7 +47924,8 @@ components:
             - string
           writeOnly: true
         roles:
-          items: []
+          items:
+            type: string
           readOnly: true
           type: array
         userCamps:
@@ -49407,7 +48308,8 @@ components:
             - string
           writeOnly: true
         roles:
-          items: []
+          items:
+            type: string
           readOnly: true
           type: array
         userCamps:
@@ -49843,7 +48745,8 @@ components:
             - string
           writeOnly: true
         roles:
-          items: []
+          items:
+            type: string
           readOnly: true
           type: array
         userCamps:
@@ -49964,7 +48867,8 @@ components:
                 - string
               writeOnly: true
             roles:
-              items: []
+              items:
+                type: string
               readOnly: true
               type: array
             userCamps:
@@ -50064,7 +48968,8 @@ components:
                 - string
               writeOnly: true
             roles:
-              items: []
+              items:
+                type: string
               readOnly: true
               type: array
             userCamps:
@@ -50170,7 +49075,8 @@ components:
                 - string
               writeOnly: true
             roles:
-              items: []
+              items:
+                type: string
               readOnly: true
               type: array
             userCamps:
@@ -50271,7 +49177,8 @@ components:
                 - string
               writeOnly: true
             roles:
-              items: []
+              items:
+                type: string
               readOnly: true
               type: array
             userCamps:
@@ -50718,8 +49625,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'Activity camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -50728,7 +49635,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'Activity camp'
           explode: true
           in: query
           name: 'camp[]'
@@ -50737,7 +49644,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -50877,50 +49784,6 @@ paths:
       description: 'Retrieves the collection of Comment resources.'
       operationId: api_activities_activityIdcomments_get_collection
       parameters:
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: activity
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'activity[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
         -
           deprecated: false
           description: 'Activity identifier'
@@ -51195,8 +50058,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ActivityProgressLabel camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -51205,7 +50068,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'ActivityProgressLabel camp'
           explode: true
           in: query
           name: 'camp[]'
@@ -51214,7 +50077,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -51564,8 +50427,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ActivityResponsible activity'
+          explode: true
           in: query
           name: activity
           required: false
@@ -51574,29 +50437,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: activity.camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'activity.camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'ActivityResponsible activity'
           explode: true
           in: query
           name: 'activity[]'
@@ -51605,7 +50446,29 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'ActivityResponsible activity.camp'
+          explode: true
+          in: query
+          name: activity.camp
+          required: false
+          schema:
+            type: string
           style: form
+        -
+          deprecated: false
+          description: 'ActivityResponsible activity.camp'
+          explode: true
+          in: query
+          name: 'activity.camp[]'
+          required: false
+          schema:
+            items:
+              type: string
+            type: array
+          style: deepObject
       responses:
         200:
           content:
@@ -52277,8 +51140,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'CampCollaboration activityResponsibles.activity'
+          explode: true
           in: query
           name: activityResponsibles.activity
           required: false
@@ -52287,17 +51150,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'CampCollaboration activityResponsibles.activity'
           explode: true
           in: query
           name: 'activityResponsibles.activity[]'
@@ -52306,10 +51159,20 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'CampCollaboration camp'
+          explode: true
+          in: query
+          name: camp
+          required: false
+          schema:
+            type: string
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'CampCollaboration camp'
           explode: true
           in: query
           name: 'camp[]'
@@ -52318,7 +51181,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -52768,8 +51631,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'Camp campCollaborator'
+          explode: true
           in: query
           name: campCollaborator
           required: false
@@ -52779,7 +51642,7 @@ paths:
         -
           deprecated: false
           description: 'Only accepts the value true.'
-          explode: false
+          explode: true
           in: query
           name: isPrototype
           required: false
@@ -52929,28 +51792,6 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
           description: 'Camp identifier'
           explode: false
           in: path
@@ -53013,28 +51854,6 @@ paths:
       description: 'Retrieves the collection of ActivityProgressLabel resources.'
       operationId: api_camps_campIdactivity_progress_labels_get_collection
       parameters:
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
         -
           deprecated: false
           description: 'Camp identifier'
@@ -53101,50 +51920,6 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: activityResponsibles.activity
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'activityResponsibles.activity[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
           description: 'Camp identifier'
           explode: false
           in: path
@@ -53207,28 +51982,6 @@ paths:
       description: 'Retrieves the collection of Category resources.'
       operationId: api_camps_campIdcategories_get_collection
       parameters:
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
         -
           deprecated: false
           description: 'Camp identifier'
@@ -53295,28 +52048,6 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
           description: 'Camp identifier'
           explode: false
           in: path
@@ -53325,18 +52056,6 @@ paths:
           schema:
             type: string
           style: simple
-        -
-          deprecated: false
-          description: 'Only accepts the value true.'
-          explode: false
-          in: query
-          name: isPrototype
-          required: false
-          schema:
-            enum:
-              - true
-            type: boolean
-          style: form
       responses:
         200:
           content:
@@ -53601,8 +52320,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'Category camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -53611,7 +52330,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'Category camp'
           explode: true
           in: query
           name: 'camp[]'
@@ -53620,7 +52339,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -53970,8 +52689,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ChecklistItem checklist'
+          explode: true
           in: query
           name: checklist
           required: false
@@ -53980,29 +52699,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: checklist.camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'checklist.camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'ChecklistItem checklist'
           explode: true
           in: query
           name: 'checklist[]'
@@ -54011,7 +52708,29 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'ChecklistItem checklist.camp'
+          explode: true
+          in: query
+          name: checklist.camp
+          required: false
+          schema:
+            type: string
           style: form
+        -
+          deprecated: false
+          description: 'ChecklistItem checklist.camp'
+          explode: true
+          in: query
+          name: 'checklist.camp[]'
+          required: false
+          schema:
+            items:
+              type: string
+            type: array
+          style: deepObject
       responses:
         200:
           content:
@@ -54361,8 +53080,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'Checklist camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -54371,7 +53090,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'Checklist camp'
           explode: true
           in: query
           name: 'camp[]'
@@ -54380,11 +53099,11 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
         -
           deprecated: false
           description: 'Only accepts the value true.'
-          explode: false
+          explode: true
           in: query
           name: isPrototype
           required: false
@@ -54532,50 +53251,6 @@ paths:
       description: 'Retrieves the collection of ChecklistItem resources.'
       operationId: api_checklists_checklistIdchecklist_items_get_collection
       parameters:
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: checklist
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: checklist.camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'checklist.camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'checklist[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
         -
           deprecated: false
           description: 'Checklist identifier'
@@ -54850,8 +53525,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'Comment activity'
+          explode: true
           in: query
           name: activity
           required: false
@@ -54860,17 +53535,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'Comment activity'
           explode: true
           in: query
           name: 'activity[]'
@@ -54879,10 +53544,20 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'Comment camp'
+          explode: true
+          in: query
+          name: camp
+          required: false
+          schema:
+            type: string
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'Comment camp'
           explode: true
           in: query
           name: 'camp[]'
@@ -54891,7 +53566,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -55241,8 +53916,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ChecklistNode camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -55251,8 +53926,8 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ChecklistNode contentType'
+          explode: true
           in: query
           name: contentType
           required: false
@@ -55261,37 +53936,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: isRoot
-          required: false
-          schema:
-            type: boolean
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: root
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'ChecklistNode contentType'
           explode: true
           in: query
           name: 'contentType[]'
@@ -55300,10 +53945,40 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'ChecklistNode isRoot'
+          explode: true
+          in: query
+          name: isRoot
+          required: false
+          schema:
+            type: boolean
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'ChecklistNode period'
+          explode: true
+          in: query
+          name: period
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ChecklistNode root'
+          explode: true
+          in: query
+          name: root
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ChecklistNode root'
           explode: true
           in: query
           name: 'root[]'
@@ -55312,7 +53987,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -55452,50 +54127,6 @@ paths:
       description: 'Retrieves the collection of ChecklistItem resources.'
       operationId: api_content_nodechecklist_nodes_checklistNodeIdchecklist_items_get_collection
       parameters:
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: checklist
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: checklist.camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'checklist.camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'checklist[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
         -
           deprecated: false
           description: 'ChecklistNode identifier'
@@ -55770,8 +54401,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ColumnLayout camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -55780,8 +54411,8 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ColumnLayout contentType'
+          explode: true
           in: query
           name: contentType
           required: false
@@ -55790,37 +54421,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: isRoot
-          required: false
-          schema:
-            type: boolean
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: root
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'ColumnLayout contentType'
           explode: true
           in: query
           name: 'contentType[]'
@@ -55829,10 +54430,40 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'ColumnLayout isRoot'
+          explode: true
+          in: query
+          name: isRoot
+          required: false
+          schema:
+            type: boolean
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'ColumnLayout period'
+          explode: true
+          in: query
+          name: period
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ColumnLayout root'
+          explode: true
+          in: query
+          name: root
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ColumnLayout root'
           explode: true
           in: query
           name: 'root[]'
@@ -55841,7 +54472,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -56191,8 +54822,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'MaterialNode camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -56201,8 +54832,8 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'MaterialNode contentType'
+          explode: true
           in: query
           name: contentType
           required: false
@@ -56211,37 +54842,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: isRoot
-          required: false
-          schema:
-            type: boolean
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: root
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'MaterialNode contentType'
           explode: true
           in: query
           name: 'contentType[]'
@@ -56250,10 +54851,40 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'MaterialNode isRoot'
+          explode: true
+          in: query
+          name: isRoot
+          required: false
+          schema:
+            type: boolean
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'MaterialNode period'
+          explode: true
+          in: query
+          name: period
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'MaterialNode root'
+          explode: true
+          in: query
+          name: root
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'MaterialNode root'
           explode: true
           in: query
           name: 'root[]'
@@ -56262,7 +54893,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -56612,8 +55243,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'MultiSelect camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -56622,8 +55253,8 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'MultiSelect contentType'
+          explode: true
           in: query
           name: contentType
           required: false
@@ -56632,37 +55263,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: isRoot
-          required: false
-          schema:
-            type: boolean
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: root
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'MultiSelect contentType'
           explode: true
           in: query
           name: 'contentType[]'
@@ -56671,10 +55272,40 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'MultiSelect isRoot'
+          explode: true
+          in: query
+          name: isRoot
+          required: false
+          schema:
+            type: boolean
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'MultiSelect period'
+          explode: true
+          in: query
+          name: period
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'MultiSelect root'
+          explode: true
+          in: query
+          name: root
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'MultiSelect root'
           explode: true
           in: query
           name: 'root[]'
@@ -56683,7 +55314,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -57033,8 +55664,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'NoData camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -57043,8 +55674,8 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'NoData contentType'
+          explode: true
           in: query
           name: contentType
           required: false
@@ -57053,37 +55684,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: isRoot
-          required: false
-          schema:
-            type: boolean
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: root
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'NoData contentType'
           explode: true
           in: query
           name: 'contentType[]'
@@ -57092,10 +55693,40 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'NoData isRoot'
+          explode: true
+          in: query
+          name: isRoot
+          required: false
+          schema:
+            type: boolean
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'NoData period'
+          explode: true
+          in: query
+          name: period
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'NoData root'
+          explode: true
+          in: query
+          name: root
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'NoData root'
           explode: true
           in: query
           name: 'root[]'
@@ -57104,7 +55735,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -57454,8 +56085,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ResponsiveLayout camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -57464,8 +56095,8 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ResponsiveLayout contentType'
+          explode: true
           in: query
           name: contentType
           required: false
@@ -57474,37 +56105,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: isRoot
-          required: false
-          schema:
-            type: boolean
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: root
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'ResponsiveLayout contentType'
           explode: true
           in: query
           name: 'contentType[]'
@@ -57513,10 +56114,40 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'ResponsiveLayout isRoot'
+          explode: true
+          in: query
+          name: isRoot
+          required: false
+          schema:
+            type: boolean
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'ResponsiveLayout period'
+          explode: true
+          in: query
+          name: period
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ResponsiveLayout root'
+          explode: true
+          in: query
+          name: root
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ResponsiveLayout root'
           explode: true
           in: query
           name: 'root[]'
@@ -57525,7 +56156,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -57875,8 +56506,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'SingleText camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -57885,8 +56516,8 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'SingleText contentType'
+          explode: true
           in: query
           name: contentType
           required: false
@@ -57895,37 +56526,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: isRoot
-          required: false
-          schema:
-            type: boolean
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: root
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'SingleText contentType'
           explode: true
           in: query
           name: 'contentType[]'
@@ -57934,10 +56535,40 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'SingleText isRoot'
+          explode: true
+          in: query
+          name: isRoot
+          required: false
+          schema:
+            type: boolean
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'SingleText period'
+          explode: true
+          in: query
+          name: period
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'SingleText root'
+          explode: true
+          in: query
+          name: root
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'SingleText root'
           explode: true
           in: query
           name: 'root[]'
@@ -57946,7 +56577,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -58296,8 +56927,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'Storyboard camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -58306,8 +56937,8 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'Storyboard contentType'
+          explode: true
           in: query
           name: contentType
           required: false
@@ -58316,37 +56947,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: isRoot
-          required: false
-          schema:
-            type: boolean
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: root
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'Storyboard contentType'
           explode: true
           in: query
           name: 'contentType[]'
@@ -58355,10 +56956,40 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'Storyboard isRoot'
+          explode: true
+          in: query
+          name: isRoot
+          required: false
+          schema:
+            type: boolean
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'Storyboard period'
+          explode: true
+          in: query
+          name: period
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'Storyboard root'
+          explode: true
+          in: query
+          name: root
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'Storyboard root'
           explode: true
           in: query
           name: 'root[]'
@@ -58367,7 +56998,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -58717,8 +57348,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ContentNode camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -58727,8 +57358,8 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ContentNode contentType'
+          explode: true
           in: query
           name: contentType
           required: false
@@ -58737,37 +57368,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: isRoot
-          required: false
-          schema:
-            type: boolean
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: root
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'ContentNode contentType'
           explode: true
           in: query
           name: 'contentType[]'
@@ -58776,10 +57377,40 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'ContentNode isRoot'
+          explode: true
+          in: query
+          name: isRoot
+          required: false
+          schema:
+            type: boolean
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'ContentNode period'
+          explode: true
+          in: query
+          name: period
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ContentNode root'
+          explode: true
+          in: query
+          name: root
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ContentNode root'
           explode: true
           in: query
           name: 'root[]'
@@ -58788,7 +57419,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -58845,8 +57476,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ContentType categories'
+          explode: true
           in: query
           name: categories
           required: false
@@ -58855,17 +57486,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: name
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'ContentType categories'
           explode: true
           in: query
           name: 'categories[]'
@@ -58874,10 +57495,20 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'ContentType name'
+          explode: true
+          in: query
+          name: name
+          required: false
+          schema:
+            type: string
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'ContentType name'
           explode: true
           in: query
           name: 'name[]'
@@ -58886,7 +57517,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -58980,8 +57611,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'DayResponsible day'
+          explode: true
           in: query
           name: day
           required: false
@@ -58990,29 +57621,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: day.period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'day.period[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'DayResponsible day'
           explode: true
           in: query
           name: 'day[]'
@@ -59021,7 +57630,29 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'DayResponsible day.period'
+          explode: true
+          in: query
+          name: day.period
+          required: false
+          schema:
+            type: string
           style: form
+        -
+          deprecated: false
+          description: 'DayResponsible day.period'
+          explode: true
+          in: query
+          name: 'day.period[]'
+          required: false
+          schema:
+            items:
+              type: string
+            type: array
+          style: deepObject
       responses:
         200:
           content:
@@ -59272,8 +57903,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'Day period'
+          explode: true
           in: query
           name: period
           required: false
@@ -59282,29 +57913,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period.camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'period.camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'Day period'
           explode: true
           in: query
           name: 'period[]'
@@ -59313,7 +57922,29 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'Day period.camp'
+          explode: true
+          in: query
+          name: period.camp
+          required: false
+          schema:
+            type: string
           style: form
+        -
+          deprecated: false
+          description: 'Day period.camp'
+          explode: true
+          in: query
+          name: 'period.camp[]'
+          required: false
+          schema:
+            items:
+              type: string
+            type: array
+          style: deepObject
       responses:
         200:
           content:
@@ -59368,50 +57999,6 @@ paths:
       description: 'Retrieves the collection of DayResponsible resources.'
       operationId: api_days_dayIdday_responsibles_get_collection
       parameters:
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: day
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: day.period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'day.period[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'day[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
         -
           deprecated: false
           description: 'Day identifier'
@@ -60062,8 +58649,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'MaterialItem camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -60072,37 +58659,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: materialList
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: materialNode
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'MaterialItem camp'
           explode: true
           in: query
           name: 'camp[]'
@@ -60111,10 +58668,20 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'MaterialItem materialList'
+          explode: true
+          in: query
+          name: materialList
+          required: false
+          schema:
+            type: string
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'MaterialItem materialList'
           explode: true
           in: query
           name: 'materialList[]'
@@ -60123,10 +58690,20 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'MaterialItem materialNode'
+          explode: true
+          in: query
+          name: materialNode
+          required: false
+          schema:
+            type: string
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'MaterialItem materialNode'
           explode: true
           in: query
           name: 'materialNode[]'
@@ -60135,6 +58712,16 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'MaterialItem period'
+          explode: true
+          in: query
+          name: period
+          required: false
+          schema:
+            type: string
           style: form
       responses:
         200:
@@ -60397,10 +58984,10 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: '#/components/schemas/MaterialItem-write_validation.App.Validator.MaterialItemUpdateGroupSequence.jsonMergePatch'
+              $ref: '#/components/schemas/MaterialItem-write.jsonMergePatch'
           application/vnd.api+json:
             schema:
-              $ref: '#/components/schemas/MaterialItem.jsonapi-validation.App.Validator.MaterialItemUpdateGroupSequence.input'
+              $ref: '#/components/schemas/MaterialItem.jsonapi.input'
         description: 'The updated MaterialItem resource'
         required: true
       responses:
@@ -60408,19 +58995,19 @@ paths:
           content:
             application/hal+json:
               schema:
-                $ref: '#/components/schemas/MaterialItem.jsonhal-read_validation.App.Validator.MaterialItemUpdateGroupSequence'
+                $ref: '#/components/schemas/MaterialItem.jsonhal-read'
             application/json:
               schema:
-                $ref: '#/components/schemas/MaterialItem-read_validation.App.Validator.MaterialItemUpdateGroupSequence'
+                $ref: '#/components/schemas/MaterialItem-read'
             application/ld+json:
               schema:
-                $ref: '#/components/schemas/MaterialItem.jsonld-read_validation.App.Validator.MaterialItemUpdateGroupSequence'
+                $ref: '#/components/schemas/MaterialItem.jsonld-read'
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/MaterialItem.jsonapi-validation.App.Validator.MaterialItemUpdateGroupSequence'
+                $ref: '#/components/schemas/MaterialItem.jsonapi'
             text/html:
               schema:
-                $ref: '#/components/schemas/MaterialItem.html-read_validation.App.Validator.MaterialItemUpdateGroupSequence'
+                $ref: '#/components/schemas/MaterialItem.html-read'
           description: 'MaterialItem resource updated'
           links: []
         400:
@@ -60485,8 +59072,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'MaterialList camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -60495,7 +59082,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'MaterialList camp'
           explode: true
           in: query
           name: 'camp[]'
@@ -60504,7 +59091,7 @@ paths:
             items:
               type: string
             type: array
-          style: form
+          style: deepObject
       responses:
         200:
           content:
@@ -60854,8 +59441,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'Period camp'
+          explode: true
           in: query
           name: camp
           required: false
@@ -60864,17 +59451,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: campCollaborator
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'Period camp'
           explode: true
           in: query
           name: 'camp[]'
@@ -60883,6 +59460,16 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'Period campCollaborator'
+          explode: true
+          in: query
+          name: campCollaborator
+          required: false
+          schema:
+            type: string
           style: form
       responses:
         200:
@@ -61233,50 +59820,6 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period.camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'period.camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'period[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
           description: 'Period identifier'
           explode: false
           in: path
@@ -61339,130 +59882,6 @@ paths:
       description: 'Retrieves the collection of ScheduleEntry resources.'
       operationId: api_periods_periodIdschedule_entries_get_collection
       parameters:
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: activity
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'end[after]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'end[before]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'end[strictly_after]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'end[strictly_before]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'start[after]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'start[before]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'start[strictly_after]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'start[strictly_before]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'activity[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'period[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
         -
           deprecated: false
           description: 'Period identifier'
@@ -61820,8 +60239,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'Profile user'
+          explode: true
           in: query
           name: user
           required: false
@@ -61830,29 +60249,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: user.collaborations.camp
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: true
-          in: query
-          name: 'user.collaborations.camp[]'
-          required: false
-          schema:
-            items:
-              type: string
-            type: array
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'Profile user'
           explode: true
           in: query
           name: 'user[]'
@@ -61861,11 +60258,33 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'Profile user.collaborations.camp'
+          explode: true
+          in: query
+          name: user.collaborations.camp
+          required: false
+          schema:
+            type: string
           style: form
         -
           deprecated: false
+          description: 'Profile user.collaborations.camp'
+          explode: true
+          in: query
+          name: 'user.collaborations.camp[]'
+          required: false
+          schema:
+            items:
+              type: string
+            type: array
+          style: deepObject
+        -
+          deprecated: false
           description: 'Search profiles by a part of their firstname, surname, nickname or email.'
-          explode: false
+          explode: true
           in: query
           name: search
           required: false
@@ -62090,8 +60509,8 @@ paths:
       parameters:
         -
           deprecated: false
-          description: ''
-          explode: false
+          description: 'ScheduleEntry activity'
+          explode: true
           in: query
           name: activity
           required: false
@@ -62100,97 +60519,7 @@ paths:
           style: form
         -
           deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'end[after]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'end[before]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'end[strictly_after]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'end[strictly_before]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: period
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'start[after]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'start[before]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'start[strictly_after]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
-          explode: false
-          in: query
-          name: 'start[strictly_before]'
-          required: false
-          schema:
-            type: string
-          style: form
-        -
-          deprecated: false
-          description: ''
+          description: 'ScheduleEntry activity'
           explode: true
           in: query
           name: 'activity[]'
@@ -62199,10 +60528,60 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'ScheduleEntry end'
+          explode: true
+          in: query
+          name: 'end[after]'
+          required: false
+          schema:
+            type: string
           style: form
         -
           deprecated: false
-          description: ''
+          description: 'ScheduleEntry end'
+          explode: true
+          in: query
+          name: 'end[before]'
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ScheduleEntry end'
+          explode: true
+          in: query
+          name: 'end[strictly_after]'
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ScheduleEntry end'
+          explode: true
+          in: query
+          name: 'end[strictly_before]'
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ScheduleEntry period'
+          explode: true
+          in: query
+          name: period
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ScheduleEntry period'
           explode: true
           in: query
           name: 'period[]'
@@ -62211,6 +60590,46 @@ paths:
             items:
               type: string
             type: array
+          style: deepObject
+        -
+          deprecated: false
+          description: 'ScheduleEntry start'
+          explode: true
+          in: query
+          name: 'start[after]'
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ScheduleEntry start'
+          explode: true
+          in: query
+          name: 'start[before]'
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ScheduleEntry start'
+          explode: true
+          in: query
+          name: 'start[strictly_after]'
+          required: false
+          schema:
+            type: string
+          style: form
+        -
+          deprecated: false
+          description: 'ScheduleEntry start'
+          explode: true
+          in: query
+          name: 'start[strictly_before]'
+          required: false
+          schema:
+            type: string
           style: form
       responses:
         200:
@@ -62269,19 +60688,19 @@ paths:
         content:
           application/hal+json:
             schema:
-              $ref: '#/components/schemas/ScheduleEntry.jsonhal-write_create_validation.App.Validator.ScheduleEntryPostGroupSequence'
+              $ref: '#/components/schemas/ScheduleEntry.jsonhal-write_create'
           application/json:
             schema:
-              $ref: '#/components/schemas/ScheduleEntry-write_create_validation.App.Validator.ScheduleEntryPostGroupSequence'
+              $ref: '#/components/schemas/ScheduleEntry-write_create'
           application/ld+json:
             schema:
-              $ref: '#/components/schemas/ScheduleEntry-write_create_validation.App.Validator.ScheduleEntryPostGroupSequence'
+              $ref: '#/components/schemas/ScheduleEntry-write_create'
           application/vnd.api+json:
             schema:
-              $ref: '#/components/schemas/ScheduleEntry.jsonapi-validation.App.Validator.ScheduleEntryPostGroupSequence.input'
+              $ref: '#/components/schemas/ScheduleEntry.jsonapi.input'
           text/html:
             schema:
-              $ref: '#/components/schemas/ScheduleEntry-write_create_validation.App.Validator.ScheduleEntryPostGroupSequence'
+              $ref: '#/components/schemas/ScheduleEntry-write_create'
         description: 'The new ScheduleEntry resource'
         required: true
       responses:
@@ -62289,19 +60708,19 @@ paths:
           content:
             application/hal+json:
               schema:
-                $ref: '#/components/schemas/ScheduleEntry.jsonhal-read_ScheduleEntry.Activity_validation.App.Validator.ScheduleEntryPostGroupSequence'
+                $ref: '#/components/schemas/ScheduleEntry.jsonhal-read_ScheduleEntry.Activity'
             application/json:
               schema:
-                $ref: '#/components/schemas/ScheduleEntry-read_ScheduleEntry.Activity_validation.App.Validator.ScheduleEntryPostGroupSequence'
+                $ref: '#/components/schemas/ScheduleEntry-read_ScheduleEntry.Activity'
             application/ld+json:
               schema:
-                $ref: '#/components/schemas/ScheduleEntry.jsonld-read_ScheduleEntry.Activity_validation.App.Validator.ScheduleEntryPostGroupSequence'
+                $ref: '#/components/schemas/ScheduleEntry.jsonld-read_ScheduleEntry.Activity'
             application/vnd.api+json:
               schema:
-                $ref: '#/components/schemas/ScheduleEntry.jsonapi-validation.App.Validator.ScheduleEntryPostGroupSequence'
+                $ref: '#/components/schemas/ScheduleEntry.jsonapi'
             text/html:
               schema:
-                $ref: '#/components/schemas/ScheduleEntry.html-read_ScheduleEntry.Activity_validation.App.Validator.ScheduleEntryPostGroupSequence'
+                $ref: '#/components/schemas/ScheduleEntry.html-read_ScheduleEntry.Activity'
           description: 'ScheduleEntry resource created'
           links: []
         400:
