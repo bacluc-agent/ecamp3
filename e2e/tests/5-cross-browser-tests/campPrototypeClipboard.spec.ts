@@ -31,7 +31,7 @@ test.describe('camp prototype clipboard', { tag: '@mature' }, () => {
 
     await createCampDialogStep2.expectCopiedPrototype()
 
-    const { campPrototype } = await createCampDialogStep2.submit()
+    const { campPrototype } = await createCampDialogStep2.createCamp()
     expect(campPrototype).toBe(copiedCampUri)
   })
 
@@ -48,7 +48,7 @@ test.describe('camp prototype clipboard', { tag: '@mature' }, () => {
     await createCampDialogStep2.fillManualPrototypeUrl(copiedCampUrl)
     await createCampDialogStep2.expectCopiedPrototype()
 
-    const { campPrototype } = await createCampDialogStep2.submit()
+    const { campPrototype } = await createCampDialogStep2.createCamp()
     expect(campPrototype).toBe(copiedCampUri)
   })
 
@@ -74,7 +74,7 @@ test.describe('camp prototype clipboard', { tag: '@mature' }, () => {
 
     await expect(page).toHaveURL(/\/camps\/create$/)
 
-    const { campPrototype } = await createCampDialogStep2.submit()
+    const { campPrototype } = await createCampDialogStep2.createCamp()
     expect(campPrototype).toBe(copiedCampUri)
   })
 })

@@ -28,21 +28,21 @@ test.describe('Login test', { tag: '@mature' }, () => {
 
 test.describe('Login test through page objects', () => {
   test('displays the login page via page objects', async ({ loginPage }) => {
-    await loginPage.open()
+    await loginPage.goto()
 
-    await expect(loginPage.body).toContainText('Login')
-    await expect(loginPage.body).toContainText(
+    await expect(loginPage.loginPageBody).toContainText('Login')
+    await expect(loginPage.loginPageBody).toContainText(
       'This is the development version of eCamp v3.'
     )
-    await expect(loginPage.body).toContainText('Register now')
+    await expect(loginPage.loginPageBody).toContainText('Register now')
   })
 
   test('can login with default user via page objects', async ({ loginPage }) => {
-    await loginPage.open()
+    await loginPage.goto()
     const campListPage = await loginPage.loginToCampList(bipiUser)
 
     await expect(campListPage.loggedInUserButton('Bi-Pi')).toBeVisible()
-    await expect(campListPage.heading).toBeVisible()
+    await expect(campListPage.campListHeading).toBeVisible()
     await expect(campListPage.campTitle('GRGR')).toBeVisible()
     await expect(campListPage.campTitle('Harry Potter Lager')).toBeVisible()
   })
