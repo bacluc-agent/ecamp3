@@ -153,9 +153,9 @@ export class Camp {
   async delete() {
     const campInfo = this._campInfo
     await campInfo.goto()
-    const dialog = await campInfo.openDeleteDialog()
-    await dialog.fillPrompt(this._campTitle)
-    await dialog.submit()
+    const deleteCampDialog = await campInfo.openDeleteDialog()
+    await deleteCampDialog.fillPrompt(this._campTitle)
+    await deleteCampDialog.confirmDeleteCamp()
 
     const campListPage = await new CampListPage(this._page).goto()
     await campListPage.expectCampNotListed(this._campTitle)
