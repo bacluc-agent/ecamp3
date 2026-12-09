@@ -14,7 +14,7 @@ test('without prototype', { tag: '@mature' }, async ({ createCamp }) => {
 
   await campInfo.goto()
 
-  await expect(camp.campInfo.titleField).toHaveValue(camp.campTitle)
+  await expect(camp.campInfo.campTitleField).toHaveValue(camp.campTitle)
 })
 
 test(
@@ -38,7 +38,7 @@ test(
 
     const { campInfo } = await createCampDialogStep2.submit()
 
-    await expect(campInfo.heading).toBeVisible()
-    await expect(campInfo.titleField).toHaveValue(title)
+    await expect(campInfo.campInfoHeading).toBeVisible()
+    await expect(campInfo.campTitleField).toHaveValue(title)
   }
 )
