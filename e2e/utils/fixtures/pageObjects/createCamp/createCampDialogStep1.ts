@@ -12,12 +12,8 @@ export class CreateCampDialogStep1 {
     private readonly _campTitleInput = _createCampForm.locator(
       '[data-testid="create-camp-title-input"] input'
     ),
-    private readonly _startDateInput = _createCampForm.locator(
-      '[data-testid="start-date-picker"] input'
-    ),
-    private readonly _endDateInput = _createCampForm.locator(
-      '[data-testid="end-date-picker"] input'
-    ),
+    private readonly _startDateInput = _createCampForm.getByLabel('Von'),
+    private readonly _endDateInput = _createCampForm.getByLabel('Bis'),
     private readonly _nextStepButton = _createCampForm.getByTestId(
       'create-camp-next-step'
     )
