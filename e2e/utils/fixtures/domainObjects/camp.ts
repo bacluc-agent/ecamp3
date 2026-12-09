@@ -95,7 +95,7 @@ class CreateCamp {
     const { campInfo } = await createCampDialogStep2
       .selectPrototype(this._campPrototype!)
       .then((value) =>
-        value.submit((campInfo) => this._registerCamp(campInfo, this._campTitle))
+        value.createCamp((campInfo) => this._registerCamp(campInfo, this._campTitle))
       )
 
     return new Camp(this._page, campInfo.campId, this._campTitle, campInfo)
@@ -108,12 +108,12 @@ class CreateCamp {
     const in2Days = new Date()
     in2Days.setDate(in2Days.getDate() + 2)
 
-    const loginPage = await new LoginPage(this._page).open()
+    const loginPage = await new LoginPage(this._page).goto()
     const campListPage = await loginPage.loginToCampList(user)
     const createCampDialogStep1 = await campListPage.openCreateCampDialog()
     await createCampDialogStep1.fillForm(tomorrow, in2Days, this._campTitle)
 
-    return await createCampDialogStep1.next(onCreatedCamp)
+    return await createCampDialogStep1.goToNextStep(onCreatedCamp)
   }
 }
 

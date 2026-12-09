@@ -30,7 +30,7 @@ export class LoginPage {
   ) {}
 
   @boxedStep
-  async open() {
+  async goto() {
     await this._page.goto('/login', { timeout: 30_000 })
     return this.loaded()
   }
@@ -56,7 +56,7 @@ export class LoginPage {
     return campListPage
   }
 
-  get body(): Locator {
+  get loginPageBody(): Locator {
     return this._page.locator('body')
   }
 

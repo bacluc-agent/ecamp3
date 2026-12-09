@@ -23,13 +23,13 @@ export class CreateCampDialogStep2 {
     private readonly _createCampButton = _createCampForm.getByTestId(
       'create-camp-button'
     ),
-    private readonly _allowButton = _page.getByRole('button', {
+    private readonly _allowClipboardAccessButton = _page.getByRole('button', {
       name: ALLOW_BUTTON_LABEL,
     }),
-    private readonly _pasteButton = _page.getByRole('button', {
+    private readonly _pasteCopiedPrototypeButton = _page.getByRole('button', {
       name: PASTE_BUTTON_TITLE,
     }),
-    private readonly _closeButton = _page
+    private readonly _closeClipboardInfoDialogButton = _page
       .locator('.v-overlay--active')
       .getByRole('button', { name: CLOSE_BUTTON_LABEL }),
     // frontend/src/locales/de.json
@@ -67,22 +67,22 @@ export class CreateCampDialogStep2 {
 
   @boxedStep
   async grantClipboardRead() {
-    await expect(this._allowButton).toBeVisible({ timeout: 30_000 })
-    await this._allowButton.click({ timeout: 10_000 })
+    await expect(this._allowClipboardAccessButton).toBeVisible({ timeout: 30_000 })
+    await this._allowClipboardAccessButton.click({ timeout: 10_000 })
     return this
   }
 
   @boxedStep
   async pasteClipboardPrototype() {
-    await this._pasteButton.click()
+    await this._pasteCopiedPrototypeButton.click()
     return this
   }
 
   @boxedStep
   async closeClipboardInfoDialog() {
-    await expect(this._closeButton).toBeVisible()
-    await this._closeButton.click({ timeout: 10_000 })
-    await expect(this._closeButton).toBeHidden({ timeout: 10_000 })
+    await expect(this._closeClipboardInfoDialogButton).toBeVisible()
+    await this._closeClipboardInfoDialogButton.click({ timeout: 10_000 })
+    await expect(this._closeClipboardInfoDialogButton).toBeHidden({ timeout: 10_000 })
     return this
   }
 
@@ -93,10 +93,13 @@ export class CreateCampDialogStep2 {
   }
 
   @boxedStep
-  async expectSelectedPrototype(value: string) {
-    await expect(this._prototypeSelect.selectRootElement).toContainText(value, {
-      timeout: 30_000,
-    })
+  async expectSelectedPrototype(selectedPrototypeName: string) {
+    await expect(this._prototypeSelect.selectRootElement).toContainText(
+      selectedPrototypeName,
+      {
+        timeout: 30_000,
+      }
+    )
     return this
   }
 
@@ -114,7 +117,7 @@ export class CreateCampDialogStep2 {
   }
 
   @boxedStep
-  async submit(onCreatedCamp = this._onCreatedCamp) {
+  async createCamp(onCreatedCamp = this._onCreatedCamp) {
     const isCreateCamp = (request: Request) =>
       request.method() === 'POST' && new URL(request.url()).pathname === '/api/camps'
     const waitForCreateCampRequest = this._page.waitForRequest(isCreateCamp, {
