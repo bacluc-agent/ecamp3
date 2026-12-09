@@ -36,17 +36,19 @@ export class PeriodList {
     private readonly _createPeriodButton = _page.getByRole('button', {
       name: /Lagerabschnitt erstellen/i,
     }),
-    private readonly _contentGroup = _page
+    private readonly _periodListContentGroup = _page
       .locator('.ec-content-group')
       .filter({ has: _createPeriodButton }),
     private readonly _deleteMenuItem = _page
       .locator('.v-overlay--active')
       .getByText('Löschen', { exact: true }),
     private readonly _createPeriodDialog = _page.locator('.v-overlay--active'),
-    private readonly _descriptionInput = _createPeriodDialog.getByLabel('Beschreibung'),
+    private readonly _periodDescriptionInput = _createPeriodDialog.getByLabel(
+      'Beschreibung'
+    ),
     private readonly _startDateInput = _createPeriodDialog.getByLabel('Von'),
     private readonly _endDateInput = _createPeriodDialog.getByLabel('Bis'),
-    private readonly _submitButton = _createPeriodDialog.getByRole('button', {
+    private readonly _createPeriodSubmitButton = _createPeriodDialog.getByRole('button', {
       name: /Erstellen/i,
     })
   ) {}
@@ -58,15 +60,17 @@ export class PeriodList {
     return this
   }
 
-  private periodRow(description: string) {
-    return this._contentGroup.getByRole('listitem').filter({ hasText: description })
+  private periodRowLocator(description: string) {
+    return this._periodListContentGroup
+      .getByRole('listitem')
+      .filter({ hasText: description })
   }
 
-  private periodTitle(row: Locator) {
+  private periodTitleLocator(row: Locator) {
     return row.locator('.v-list-item-title')
   }
 
-  private actionsMenuButton(row: Locator) {
+  private actionsMenuButtonLocator(row: Locator) {
     return row
       .getByRole('button')
       .filter({ has: this._page.locator('.mdi-dots-vertical') })
@@ -74,60 +78,55 @@ export class PeriodList {
 
   private periodListItem(description: string) {
     return new PeriodListItem(
-      this.actionsMenuButton(this.periodRow(description)),
+      this.actionsMenuButtonLocator(this.periodRowLocator(description)),
       this._deleteMenuItem
     )
   }
 
   @boxedStep
   async onlyPeriodDescription() {
-    const periods = this._contentGroup.getByRole('listitem')
+    const periods = this._periodListContentGroup.getByRole('listitem')
     await expect(periods).toHaveCount(1)
-    return this.periodTitle(periods).innerText()
+    return this.periodTitleLocator(periods).innerText()
   }
 
   @boxedStep
-  async create(description: string, start: Date, end: Date) {
+  async createPeriod(description: string, start: Date, end: Date) {
     await this._createPeriodButton.click()
-    await this._descriptionInput.fill(description)
+    await this._periodDescriptionInput.fill(description)
     await this._startDateInput.fill(unpaddedDate(start))
     await this._endDateInput.fill(unpaddedDate(end))
     // Typing unpadded makes the debounced parse reformat the field to DD.MM.YYYY.
     await expect(this._startDateInput).toHaveValue(paddedDate(start))
     await expect(this._endDateInput).toHaveValue(paddedDate(end))
-    await this._submitButton.click()
-    await expect(this.periodRow(description)).toBeVisible()
+    await this._createPeriodSubmitButton.click()
+    await expect(this.periodRowLocator(description)).toBeVisible()
     return this
   }
 
   @boxedStep
-  async openDelete(description: string) {
+  async openDeletePeriodDialog(description: string) {
     const dialog = await this.openDeleteDialog(description)
     await dialog.loaded()
     return dialog
   }
 
   @boxedStep
-  async openLastPeriodDelete(description: string) {
+  async openLastPeriodDeleteDialog(description: string) {
     const dialog = await this.openDeleteDialog(description)
-    await expect(dialog.deleteButton).toBeVisible()
+    await expect(dialog.deletePeriodButton).toBeVisible()
     return dialog
   }
 
   private async openDeleteDialog(description: string) {
-    const item = this.periodListItem(description)
-    await item.openActionsMenu()
-    await item.chooseDelete()
+    const periodListItemForDescription = this.periodListItem(description)
+    await periodListItemForDescription.openActionsMenu()
+    await periodListItemForDescription.chooseDelete()
     return new DialogDeletePeriod(this._page)
   }
 
-  async expectVisible(description: string) {
-    await expect(this.periodRow(description)).toBeVisible()
-    return this
-  }
-
-  async expectNotToExist(description: string) {
-    await expect(this.periodRow(description)).toHaveCount(0)
+  async expectPeriodNotToExist(description: string) {
+    await expect(this.periodRowLocator(description)).toHaveCount(0)
     return this
   }
 }
