@@ -8,40 +8,44 @@ export class CampProgram {
     private readonly _campId: string,
     private readonly _periodDescription: string,
     private readonly _periodSwitcherButton = _page.locator('.ec-period-switcher__button'),
-    private readonly _selectPanel = _page.locator('.v-overlay--active:not(.v-dialog)'),
-    private readonly _activeOverlay = _page.locator('.v-overlay--active'),
+    private readonly _periodSwitcherSelectOptionsPanel = _page.locator(
+      '.v-overlay--active:not(.v-dialog)'
+    ),
     private readonly _periodSwitcher = new ESelect(
       _periodSwitcherButton,
-      _selectPanel,
-      _selectPanel,
       _periodSwitcherButton,
       _page,
-      (value) => _selectPanel.locator('.v-list-item').filter({ hasText: value })
+      (periodDescription) =>
+        _periodSwitcherSelectOptionsPanel
+          .locator('.v-list-item')
+          .filter({ hasText: periodDescription })
     ),
     private readonly _createActivityButton = _page.locator('.fab--bottom_nav'),
     private readonly _createActivityDialog = _page.locator('.v-overlay--active.v-dialog'),
-    private readonly _titleInput = _createActivityDialog.getByLabel('Titel'),
-    private readonly _blockCategorySelectRoot = _createActivityDialog.locator(
+    private readonly _activityTitleInput = _createActivityDialog.getByLabel('Titel'),
+    private readonly _blockCategorySelectElement = _createActivityDialog.locator(
       '[name="category"] .v-select'
     ),
     private readonly _blockCategorySelect = new ESelect(
-      _blockCategorySelectRoot,
-      _activeOverlay,
-      _selectPanel,
+      _blockCategorySelectElement,
       undefined,
       _page,
-      (value) => _page.getByRole('option').filter({ hasText: value })
+      (blockCategoryName) =>
+        _page.getByRole('option').filter({ hasText: blockCategoryName })
     ),
-    private readonly _submitButton = _createActivityDialog.getByRole('button', {
-      name: /Erstellen/i,
-    })
+    private readonly _createActivitySubmitButton = _createActivityDialog.getByRole(
+      'button',
+      {
+        name: /Erstellen/i,
+      }
+    )
   ) {}
 
   @boxedStep
   async goto() {
     await this._page.goto(`/camps/${this._campId}/program`)
-    await this._periodSwitcher.open()
-    await this._periodSwitcher.select(this._periodDescription)
+    await this._periodSwitcher.openSelect()
+    await this._periodSwitcher.selectOption(this._periodDescription)
     await expect(this._createActivityButton).toBeVisible()
     return this
   }
@@ -49,11 +53,11 @@ export class CampProgram {
   @boxedStep
   async createActivity(title: string) {
     await this._createActivityButton.click()
-    await this._titleInput.fill(title)
-    await expect(this._blockCategorySelect.selectRoot).toBeVisible()
-    await this._blockCategorySelect.open()
-    await this._blockCategorySelect.select('Essen')
-    await this._submitButton.click()
+    await this._activityTitleInput.fill(title)
+    await expect(this._blockCategorySelect.selectRootElement).toBeVisible()
+    await this._blockCategorySelect.openSelect()
+    await this._blockCategorySelect.selectOption('Essen')
+    await this._createActivitySubmitButton.click()
     await expect(this._createActivityDialog).toBeHidden()
     return this
   }
