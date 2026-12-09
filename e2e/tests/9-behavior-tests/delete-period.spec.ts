@@ -12,28 +12,30 @@ test('makes deleting a period require an exact description', async ({
 
   await periods.goto()
   const onlyPeriod = await periods.onlyPeriodDescription()
-  const lastPeriodDialog = await periods.openLastPeriodDelete(onlyPeriod)
+  const lastPeriodDialog = await periods.openLastPeriodDeleteDialog(onlyPeriod)
   await expect(lastPeriodDialog.lastPeriodWarning).toBeVisible()
-  await expect(lastPeriodDialog.deleteButton).toBeDisabled()
-  await lastPeriodDialog.close()
+  await expect(lastPeriodDialog.deletePeriodButton).toBeDisabled()
+  await lastPeriodDialog.cancelDeletePeriod()
 
-  await periods.create(secondPeriod, new Date(2027, 1, 1), new Date(2027, 1, 3))
-  const deleteDialog = await periods.openDelete(secondPeriod)
-  await expect(deleteDialog.scheduleEntryWarning).toContainText('keine Zeitplaneinträge')
-  await expect(deleteDialog.deleteButton).toBeDisabled()
-  await deleteDialog.fillPrompt('wrong')
-  await expect(deleteDialog.deleteButton).toBeDisabled()
-  await deleteDialog.close()
+  await periods.createPeriod(secondPeriod, new Date(2027, 1, 1), new Date(2027, 1, 3))
+  const deletePeriodDialog = await periods.openDeletePeriodDialog(secondPeriod)
+  await expect(deletePeriodDialog.scheduleEntryWarning).toContainText(
+    'keine Zeitplaneinträge'
+  )
+  await expect(deletePeriodDialog.deletePeriodButton).toBeDisabled()
+  await deletePeriodDialog.fillPrompt('wrong')
+  await expect(deletePeriodDialog.deletePeriodButton).toBeDisabled()
+  await deletePeriodDialog.cancelDeletePeriod()
 
-  const reopenedDialog = await periods.openDelete(secondPeriod)
-  await expect(reopenedDialog.promptInput).toHaveValue('')
-  await expect(reopenedDialog.deleteButton).toBeDisabled()
+  const reopenedDialog = await periods.openDeletePeriodDialog(secondPeriod)
+  await expect(reopenedDialog.periodDescriptionPromptInput).toHaveValue('')
+  await expect(reopenedDialog.deletePeriodButton).toBeDisabled()
   await reopenedDialog.fillPrompt(secondPeriod)
-  await expect(reopenedDialog.deleteButton).toBeEnabled()
-  await reopenedDialog.submit()
-  await periods.expectNotToExist(secondPeriod)
+  await expect(reopenedDialog.deletePeriodButton).toBeEnabled()
+  await reopenedDialog.confirmDeletePeriod()
+  await periods.expectPeriodNotToExist(secondPeriod)
 
-  await periods.create(thirdPeriod, new Date(2027, 2, 1), new Date(2027, 2, 3))
+  await periods.createPeriod(thirdPeriod, new Date(2027, 2, 1), new Date(2027, 2, 3))
 
   await camp.program(thirdPeriod).goto()
 
@@ -41,17 +43,17 @@ test('makes deleting a period require an exact description', async ({
   await camp.program(thirdPeriod).createActivity(`Activity two ${runId}`)
 
   await periods.goto()
-  const populatedDeleteDialog = await periods.openDelete(thirdPeriod)
+  const populatedDeleteDialog = await periods.openDeletePeriodDialog(thirdPeriod)
   await expect(populatedDeleteDialog.scheduleEntryWarning).toContainText(
     '2 Zeitplaneinträge'
   )
-  await expect(populatedDeleteDialog.deleteButton).toBeDisabled()
+  await expect(populatedDeleteDialog.deletePeriodButton).toBeDisabled()
   await populatedDeleteDialog.fillPrompt('wrong')
-  await expect(populatedDeleteDialog.deleteButton).toBeDisabled()
+  await expect(populatedDeleteDialog.deletePeriodButton).toBeDisabled()
   await populatedDeleteDialog.fillPrompt(thirdPeriod)
-  await expect(populatedDeleteDialog.deleteButton).toBeEnabled()
-  await populatedDeleteDialog.submit()
-  await periods.expectNotToExist(thirdPeriod)
+  await expect(populatedDeleteDialog.deletePeriodButton).toBeEnabled()
+  await populatedDeleteDialog.confirmDeletePeriod()
+  await periods.expectPeriodNotToExist(thirdPeriod)
 
   await camp.delete()
 })
