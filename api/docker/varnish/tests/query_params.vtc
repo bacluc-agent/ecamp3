@@ -1,0 +1,95 @@
+varnishtest "Query parameter URLs are cached by their exact URL and keep the HAL format check"
+
+server s1 {
+    # .jsonhal before the query string is HAL, even without an Accept header
+    rxreq
+    expect req.url == "/camps/1/activities.jsonhal?a=1&b=2"
+    txresp -hdr "X-Cache-Debug: 1" -hdr "X-Cache-Mode: public" -hdr "Cache-Control: public, s-maxage=60" -body "activities"
+
+    # the same parameters in another order are a separate cache entry
+    rxreq
+    expect req.url == "/camps/1/activities.jsonhal?b=2&a=1"
+    txresp -hdr "X-Cache-Debug: 1" -hdr "X-Cache-Mode: public" -hdr "Cache-Control: public, s-maxage=60" -body "activities"
+
+    # a non-HAL request with query parameters is still passed
+    rxreq
+    expect req.url == "/camps/1/activities?a=1"
+    txresp -hdr "X-Cache-Debug: 1" -body "not hal"
+
+    # shared response for a query URL: user A is authorized by the API itself
+    rxreq
+    expect req.url == "/camps/1/activities.jsonhal?camp=1&order=asc"
+    expect req.http.Cookie ~ "jwt_s=sigA"
+    txresp -hdr "X-Cache-Debug: 1" -hdr "X-Cache-Mode: shared" -hdr "X-Cache-Security-Delegate: /api/camps/2" -hdr "Cache-Control: public, s-maxage=60" -body "shared activities"
+
+    # user B is granted access to the security delegate
+    rxreq
+    expect req.url == "/authorization/check_access?iri=/api/camps/2"
+    expect req.http.Cookie ~ "jwt_s=sigB"
+    txresp -status 200 -hdr "Cache-Control: public, s-maxage=60"
+
+    # user C is denied access to the security delegate
+    rxreq
+    expect req.url == "/authorization/check_access?iri=/api/camps/2"
+    expect req.http.Cookie ~ "jwt_s=sigC"
+    txresp -status 404 -hdr "Cache-Control: no-store, private"
+
+    # the passed request reaches the API with the original query URL restored
+    rxreq
+    expect req.url == "/camps/1/activities.jsonhal?camp=1&order=asc"
+    expect req.http.Cookie ~ "jwt_s=sigC"
+    txresp -status 404 -hdr "X-Cache-Debug: 1" -body "not found"
+} -start
+
+varnish v1 -vcl+backend {
+    include "${vcldir}/default.vcl";
+} -start
+
+client c1 {
+    # no Accept header: the .jsonhal suffix in front of the query string marks the HAL format
+    txreq -url "/camps/1/activities.jsonhal?a=1&b=2"
+    rxresp
+    expect resp.http.X-Cache == "MISS"
+    expect resp.body == "activities"
+
+    txreq -url "/camps/1/activities.jsonhal?a=1&b=2"
+    rxresp
+    expect resp.http.X-Cache == "HIT"
+    expect resp.body == "activities"
+
+    # the order of the parameters is part of the cache key
+    txreq -url "/camps/1/activities.jsonhal?b=2&a=1"
+    rxresp
+    expect resp.http.X-Cache == "MISS"
+
+    txreq -url "/camps/1/activities.jsonhal?b=2&a=1"
+    rxresp
+    expect resp.http.X-Cache == "HIT"
+
+    # without the HAL format or an Accept header the request is not cached
+    txreq -url "/camps/1/activities?a=1"
+    rxresp
+    expect resp.http.X-Cache == "PASS"
+    expect resp.body == "not hal"
+
+    # user A: cache miss on the query URL
+    txreq -url "/camps/1/activities.jsonhal?camp=1&order=asc" -hdr "Cookie: localhost_jwt_hp=hpA; localhost_jwt_s=sigA"
+    rxresp
+    expect resp.http.X-Cache == "MISS"
+    expect resp.body == "shared activities"
+
+    # user B: the cached response is delivered after a granted access check
+    txreq -url "/camps/1/activities.jsonhal?camp=1&order=asc" -hdr "Cookie: localhost_jwt_hp=hpB; localhost_jwt_s=sigB"
+    rxresp
+    expect resp.http.X-Cache == "HIT"
+    expect resp.body == "shared activities"
+
+    # user C: the denied access check passes the request with the original query URL
+    txreq -url "/camps/1/activities.jsonhal?camp=1&order=asc" -hdr "Cookie: localhost_jwt_hp=hpC; localhost_jwt_s=sigC"
+    rxresp
+    expect resp.status == 404
+    expect resp.http.X-Cache == "PASS"
+    expect resp.body == "not found"
+} -run
+
+server s1 -wait
