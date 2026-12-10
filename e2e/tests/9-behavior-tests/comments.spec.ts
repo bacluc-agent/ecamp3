@@ -5,11 +5,10 @@ import { loginAndSetCookie } from '@/utils/helpers'
 
 async function deleteComment(page: Page, card: Locator) {
   const deleteButton = card.locator('button.ec-comment-card__delete')
-  await expect(async () => {
-    await card.hover()
-    await expect(deleteButton).toBeVisible({ timeout: 1_000 })
-    await deleteButton.click({ timeout: 2_000 })
-  }).toPass({ timeout: 15_000 })
+  // the card only reveals the button while hovered or focused; focus keeps it visible
+  await deleteButton.focus()
+  await expect(deleteButton).toBeVisible()
+  await deleteButton.click()
   await page.locator('.v-overlay--active button.bg-error').click()
 }
 
