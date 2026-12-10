@@ -14,7 +14,7 @@ if (args.length != 2) {
   process.exit()
 }
 
-const translator = new deepl.Translator('deepl-api-key')
+const translator = new deepl.DeepLClient('deepl-api-key')
 
 const source = args[0]
 if (!fs.existsSync(source)) {
