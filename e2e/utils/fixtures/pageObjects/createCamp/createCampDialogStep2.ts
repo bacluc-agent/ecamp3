@@ -16,45 +16,47 @@ const COPIED_PREVIEW_ENTRIES = ['Lageraktivität', 'Coach OK', 'Pfadiheim']
 export class CreateCampDialogStep2 {
   constructor(
     private readonly _page: Page,
-    _form = _page.locator('form'),
+    _createCampForm = _page.locator('form'),
     private readonly _prototypeSelect = new ESelect(
-      _form.locator('div.v-input[data-testid="prototype-select"]')
+      _createCampForm.locator('div.v-input[data-testid="prototype-select"]')
     ),
-    private readonly _createCampButton = _form.getByTestId('create-camp-button'),
-    private readonly _allowButton = _page.getByRole('button', {
+    private readonly _createCampButton = _createCampForm.getByTestId(
+      'create-camp-button'
+    ),
+    private readonly _allowClipboardAccessButton = _page.getByRole('button', {
       name: ALLOW_BUTTON_LABEL,
     }),
-    private readonly _pasteButton = _page.getByRole('button', {
+    private readonly _pasteCopiedPrototypeButton = _page.getByRole('button', {
       name: PASTE_BUTTON_TITLE,
     }),
-    private readonly _closeButton = _page
+    private readonly _closeClipboardInfoDialogButton = _page
       .locator('.v-overlay--active')
       .getByRole('button', { name: CLOSE_BUTTON_LABEL }),
     // frontend/src/locales/de.json
     private readonly _manualPrototypeUrlField = _page.getByLabel(
       'Link zum gewünschten Vorlage-Lager' // components.campCreate.campCreateStep2.prototypeCampUrl
     ),
-    _previewBlock = _form.locator('.dashborder'),
+    _previewBlock = _createCampForm.locator('.dashborder'),
     private readonly _previewContent = _previewBlock.locator('.v-list-item'),
     private readonly _previewHeading = _previewBlock.getByRole('heading', {
       name: PREVIEW_HEADING,
     }),
     private readonly _onCreatedCamp?: CreatedCampCallback,
-    private readonly _noPrototypeAlert = _form.locator('.v-alert').filter({
+    private readonly _noPrototypeAlert = _createCampForm.locator('.v-alert').filter({
       hasText: 'Achtung: Du hast "Keine Vorlage" ausgewählt.',
     })
   ) {}
 
   @boxedStep
   async loaded() {
-    await expect(this._prototypeSelect.locator).toBeVisible()
+    await expect(this._prototypeSelect.selectRootElement).toBeVisible()
     return this
   }
 
   @boxedStep
   async selectPrototype(prototype: string) {
-    await this._prototypeSelect.open()
-    await this._prototypeSelect.select(prototype)
+    await this._prototypeSelect.openSelect()
+    await this._prototypeSelect.selectOption(prototype)
     return this
   }
 
@@ -65,22 +67,22 @@ export class CreateCampDialogStep2 {
 
   @boxedStep
   async grantClipboardRead() {
-    await expect(this._allowButton).toBeVisible({ timeout: 30_000 })
-    await this._allowButton.click({ timeout: 10_000 })
+    await expect(this._allowClipboardAccessButton).toBeVisible({ timeout: 30_000 })
+    await this._allowClipboardAccessButton.click({ timeout: 10_000 })
     return this
   }
 
   @boxedStep
   async pasteClipboardPrototype() {
-    await this._pasteButton.click()
+    await this._pasteCopiedPrototypeButton.click()
     return this
   }
 
   @boxedStep
   async closeClipboardInfoDialog() {
-    await expect(this._closeButton).toBeVisible()
-    await this._closeButton.click({ timeout: 10_000 })
-    await expect(this._closeButton).toBeHidden({ timeout: 10_000 })
+    await expect(this._closeClipboardInfoDialogButton).toBeVisible()
+    await this._closeClipboardInfoDialogButton.click({ timeout: 10_000 })
+    await expect(this._closeClipboardInfoDialogButton).toBeHidden({ timeout: 10_000 })
     return this
   }
 
@@ -91,8 +93,13 @@ export class CreateCampDialogStep2 {
   }
 
   @boxedStep
-  async expectSelectedPrototype(value: string) {
-    await expect(this._prototypeSelect.locator).toContainText(value, { timeout: 30_000 })
+  async expectSelectedPrototype(selectedPrototypeName: string) {
+    await expect(this._prototypeSelect.selectRootElement).toContainText(
+      selectedPrototypeName,
+      {
+        timeout: 30_000,
+      }
+    )
     return this
   }
 
@@ -110,7 +117,7 @@ export class CreateCampDialogStep2 {
   }
 
   @boxedStep
-  async submit(onCreatedCamp = this._onCreatedCamp) {
+  async createCamp(onCreatedCamp = this._onCreatedCamp) {
     const isCreateCamp = (request: Request) =>
       request.method() === 'POST' && new URL(request.url()).pathname === '/api/camps'
     const waitForCreateCampRequest = this._page.waitForRequest(isCreateCamp, {

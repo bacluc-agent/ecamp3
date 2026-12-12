@@ -8,8 +8,10 @@ export class CampInfo {
   constructor(
     private readonly _page: Page,
     private readonly _campId: string,
-    private readonly _titleField = _page.locator('[data-testid="title"] input'),
-    private readonly _heading = _page.getByRole('heading', { name: 'Lagerinfos' }),
+    private readonly _campTitleField = _page.locator('[data-testid="title"] input'),
+    private readonly _campInfoHeading = _page.getByRole('heading', {
+      name: 'Lagerinfos',
+    }),
     private readonly _dangerZoneTitle = _page
       .locator('.v-expansion-panel')
       .filter({ hasText: 'Gefahrenzone' })
@@ -26,7 +28,7 @@ export class CampInfo {
   }
 
   async loaded() {
-    await expect(this._titleField).toBeVisible({ timeout: 45_000 })
+    await expect(this._campTitleField).toBeVisible({ timeout: 45_000 })
   }
   @boxedStep
   async openDeleteDialog() {
@@ -39,20 +41,20 @@ export class CampInfo {
     await expect(this._deleteCampButton).toBeVisible({ timeout: 10_000 })
     await this._deleteCampButton.press('Enter', { timeout: 10_000 })
 
-    const dialog = new DialogDeleteCamp(this._page)
-    await dialog.loaded()
-    return dialog
+    const deleteCampDialog = new DialogDeleteCamp(this._page)
+    await deleteCampDialog.loaded()
+    return deleteCampDialog
   }
 
   get campId(): string {
     return this._campId
   }
 
-  get titleField(): Locator {
-    return this._titleField
+  get campTitleField(): Locator {
+    return this._campTitleField
   }
 
-  get heading(): Locator {
-    return this._heading
+  get campInfoHeading(): Locator {
+    return this._campInfoHeading
   }
 }

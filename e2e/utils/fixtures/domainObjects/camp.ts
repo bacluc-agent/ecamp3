@@ -8,8 +8,10 @@ import {
   CreateCampDialogStep2,
 } from '@/utils/fixtures/pageObjects/createCamp/createCampDialogStep2'
 import { CampListPage } from '@/utils/fixtures/pageObjects/campListPage'
+import { PeriodList } from '@/utils/fixtures/pageObjects/camp/admin/periodList'
+import { CampProgram } from '@/utils/fixtures/pageObjects/camp/program'
 
-type CampPrototype = 'empty' | string
+type CampPrototype = 'Keine Vorlage' | 'J+S Lager ab 2027' | string
 
 export type CampFixtureType = {
   campRegistry: CampRegistry
@@ -93,7 +95,7 @@ class CreateCamp {
     const { campInfo } = await createCampDialogStep2
       .selectPrototype(this._campPrototype!)
       .then((value) =>
-        value.submit((campInfo) => this._registerCamp(campInfo, this._campTitle))
+        value.createCamp((campInfo) => this._registerCamp(campInfo, this._campTitle))
       )
 
     return new Camp(this._page, campInfo.campId, this._campTitle, campInfo)
@@ -106,12 +108,12 @@ class CreateCamp {
     const in2Days = new Date()
     in2Days.setDate(in2Days.getDate() + 2)
 
-    const loginPage = await new LoginPage(this._page).open()
+    const loginPage = await new LoginPage(this._page).goto()
     const campListPage = await loginPage.loginToCampList(user)
     const createCampDialogStep1 = await campListPage.openCreateCampDialog()
     await createCampDialogStep1.fillForm(tomorrow, in2Days, this._campTitle)
 
-    return await createCampDialogStep1.next(onCreatedCamp)
+    return await createCampDialogStep1.goToNextStep(onCreatedCamp)
   }
 }
 
@@ -139,13 +141,21 @@ export class Camp {
     return new CampActivitySettings(this._page, this._campId)
   }
 
+  get periodList() {
+    return new PeriodList(this._page, this._campId)
+  }
+
+  program(periodDescription: string) {
+    return new CampProgram(this._page, this._campId, periodDescription)
+  }
+
   @boxedStep
   async delete() {
     const campInfo = this._campInfo
     await campInfo.goto()
-    const dialog = await campInfo.openDeleteDialog()
-    await dialog.fillPrompt(this._campTitle)
-    await dialog.submit()
+    const deleteCampDialog = await campInfo.openDeleteDialog()
+    await deleteCampDialog.fillPrompt(this._campTitle)
+    await deleteCampDialog.confirmDeleteCamp()
 
     const campListPage = await new CampListPage(this._page).goto()
     await campListPage.expectCampNotListed(this._campTitle)

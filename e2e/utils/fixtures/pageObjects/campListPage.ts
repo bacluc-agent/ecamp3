@@ -3,14 +3,14 @@ import { boxedStep } from '@/utils/decorators/boxedStep'
 import { CreateCampDialogStep1 } from '@/utils/fixtures/pageObjects/createCamp/createCampDialogStep1'
 
 export type CampListPageFixtureType = {
-  camplistPage: CampListPage
+  campListPage: CampListPage
 }
 
 // noinspection JSUnusedGlobalSymbols
-export const camplistPageFixture = {
-  camplistPage: async (
+export const campListPageFixture = {
+  campListPage: async (
     { page }: { page: Page },
-    use: (a: CampListPageFixtureType['camplistPage']) => Promise<void>
+    use: (a: CampListPageFixtureType['campListPage']) => Promise<void>
   ) => {
     await use(new CampListPage(page))
   },
@@ -20,7 +20,9 @@ export class CampListPage {
   constructor(
     private readonly _page: Page,
     private readonly _createCampButton = _page.getByTestId('create-camp-button'),
-    private readonly _heading = _page.getByRole('heading', { name: 'Meine Lager' }),
+    private readonly _campListHeading = _page.getByRole('heading', {
+      name: 'Meine Lager',
+    }),
     private readonly _skeletonLoaders = _page.locator('.v-skeleton-loader')
   ) {}
 
@@ -34,7 +36,7 @@ export class CampListPage {
   async loaded() {
     await this._page.waitForURL('/camps', { timeout: 15000 })
     await expect(this._createCampButton).toBeVisible()
-    await expect(this._heading).toBeVisible()
+    await expect(this._campListHeading).toBeVisible()
     await expect(this._skeletonLoaders).toHaveCount(0, { timeout: 10_000 })
     return this
   }
@@ -53,8 +55,8 @@ export class CampListPage {
     return this
   }
 
-  get heading(): Locator {
-    return this._heading
+  get campListHeading(): Locator {
+    return this._campListHeading
   }
 
   loggedInUserButton(displayName: string): Locator {

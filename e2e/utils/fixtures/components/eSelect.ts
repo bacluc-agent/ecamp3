@@ -3,32 +3,32 @@ import { boxedStep } from '@/utils/decorators/boxedStep'
 
 export class ESelect {
   constructor(
-    private readonly _locator: Locator,
-    private readonly _selectOpenLocator = _locator.page().locator('.v-overlay--active'),
-    private readonly _selectClosedLocator = _locator
-      .page()
-      .locator('.v-overlay--active:not(.v-dialog)'),
-    private readonly _activator = _locator.locator('input[aria-expanded]'),
-    private readonly _page = _locator.page()
+    private readonly _selectRootElement: Locator,
+    private readonly _selectActivator = _selectRootElement.locator(
+      'input[aria-expanded]'
+    ),
+    private readonly _page = _selectRootElement.page(),
+    private readonly _optionForName = (optionName: string) =>
+      _page.getByRole('option', { name: optionName, exact: true })
   ) {}
 
   @boxedStep
-  async open() {
-    await this._locator.click()
-    await expect(this._activator).toHaveAttribute('aria-expanded', 'true')
+  async openSelect() {
+    await this._selectRootElement.click()
+    await expect(this._selectActivator).toHaveAttribute('aria-expanded', 'true')
     return this
   }
 
   @boxedStep
-  async select(value: string) {
-    const option = this._page.getByRole('option', { name: value, exact: true })
-    await expect(option).toBeVisible()
-    await option.click()
-    await expect(this._activator).toHaveAttribute('aria-expanded', 'false')
+  async selectOption(optionName: string) {
+    const optionLocator = this._optionForName(optionName)
+    await expect(optionLocator).toBeVisible()
+    await optionLocator.click()
+    await expect(this._selectActivator).toHaveAttribute('aria-expanded', 'false')
     return this
   }
 
-  get locator(): Locator {
-    return this._locator
+  get selectRootElement(): Locator {
+    return this._selectRootElement
   }
 }

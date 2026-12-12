@@ -5,7 +5,7 @@ import {
   LoginPageFixtureType,
 } from '@/utils/fixtures/pageObjects/loginPage'
 import {
-  camplistPageFixture,
+  campListPageFixture,
   CampListPageFixtureType,
 } from '@/utils/fixtures/pageObjects/campListPage'
 import { campFixture, CampFixtureType } from '@/utils/fixtures/domainObjects/camp'
@@ -17,7 +17,7 @@ import {
 const fixtureObject = {
   ...runIdFixture,
   ...loginPageFixture,
-  ...camplistPageFixture,
+  ...campListPageFixture,
   ...campFixture,
   ...clipboardStubFixture,
 }
