@@ -126,6 +126,9 @@ export class PeriodList {
   }
 
   async expectPeriodNotToExist(description: string) {
+    await expect(
+      this._page.locator('.v-overlay--active:has([name="promptText"])')
+    ).toHaveCount(0)
     await expect(this.periodRowLocator(description)).toHaveCount(0)
     return this
   }
