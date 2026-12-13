@@ -29,6 +29,7 @@
     "allowScripts": {
         "@pulumi/docker": false,
         "@pulumi/docker-build": false,
+        "@pulumi/docker-classic": false,
         "glob": false,
         "ip-address": false,
         "postcss-selector-parser": false,
