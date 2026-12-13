@@ -9,6 +9,7 @@ test('makes deleting a period require an exact description', async ({
   const periods = camp.periodList
   const secondPeriod = `Second period ${runId}`
   const thirdPeriod = `Third period ${runId}`
+  const nextYear = new Date().getFullYear() + 1
 
   await periods.goto()
   const onlyPeriod = await periods.onlyPeriodDescription()
@@ -17,7 +18,11 @@ test('makes deleting a period require an exact description', async ({
   await expect(lastPeriodDialog.deletePeriodButton).toBeDisabled()
   await lastPeriodDialog.cancelDeletePeriod()
 
-  await periods.createPeriod(secondPeriod, new Date(2027, 1, 1), new Date(2027, 1, 3))
+  await periods.createPeriod(
+    secondPeriod,
+    new Date(nextYear, 1, 1),
+    new Date(nextYear, 1, 3)
+  )
   const deletePeriodDialog = await periods.openDeletePeriodDialog(secondPeriod)
   await expect(deletePeriodDialog.scheduleEntryWarning).toContainText(
     'keine Zeitplaneinträge'
@@ -35,7 +40,11 @@ test('makes deleting a period require an exact description', async ({
   await reopenedDialog.confirmDeletePeriod()
   await periods.expectPeriodNotToExist(secondPeriod)
 
-  await periods.createPeriod(thirdPeriod, new Date(2027, 2, 1), new Date(2027, 2, 3))
+  await periods.createPeriod(
+    thirdPeriod,
+    new Date(nextYear, 2, 1),
+    new Date(nextYear, 2, 3)
+  )
 
   await camp.program(thirdPeriod).goto()
 
