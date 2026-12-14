@@ -41,6 +41,9 @@ jobs:
         with:
           name: e2e-tests-images
           path: /tmp
+        # shortcut: workaround for actions/download-artifact#484, remove when fixed upstream
+        env:
+          NODE_OPTIONS: '--disable-warning=DEP0005'
 
       - name: Load images
         run: |
@@ -137,6 +140,9 @@ jobs:
           path: e2e/all-blob-reports
           pattern: blob-report${{ inputs.run-identifier != '' && format('-{0}', inputs.run-identifier) || '' }}-*
           merge-multiple: true
+        # shortcut: workaround for actions/download-artifact#484, remove when fixed upstream
+        env:
+          NODE_OPTIONS: '--disable-warning=DEP0005'
 
       - run: mkdir -p e2e/all-blob-reports
 
