@@ -10,6 +10,7 @@ import {
 } from '@/utils/constants'
 import {
   expectCacheHit,
+  expectCacheMiss,
   waitForCacheMiss,
   apiGet,
   purgeCache,
@@ -271,3 +272,64 @@ test.describe(
     })
   }
 )
+
+test.describe('cache test: filtered /periods/{periodId}/scheduleEntries', () => {
+  test.describe.configure({ mode: 'serial' })
+
+  test.beforeEach(purgeCache)
+
+  test('caches and invalidates filtered /periods/{periodId}/schedule_entries', async () => {
+    const collectionIri = `/api/periods/${grgrPeriodId}/schedule_entries`
+    const inFilterUri = `${collectionIri}?period=%2Fperiods%2F${grgrPeriodId}`
+    const excludedUri = `${collectionIri}?activity=%2Factivities%2Fa13fadc97610`
+
+    const api = await getAuthContext(bipiUser)
+
+    const res = await apiGet(api, inFilterUri)
+    expect(res.headers()['x-cache']).toBe('MISS')
+    expect(res.headers()['xkey']?.split(' ')).toContain(collectionIri)
+    await expectCacheHit(api, inFilterUri)
+
+    await apiGet(api, excludedUri)
+    await expectCacheHit(api, excludedUri)
+
+    await apiGet(api, collectionIri)
+    await expectCacheHit(api, collectionIri)
+
+    const postRes = await apiPost(api, '/api/schedule_entries', {
+      start: '2036-05-10T10:00:00+00:00',
+      end: '2036-05-10T11:00:00+00:00',
+      period: `/api/periods/${grgrPeriodId}`,
+      activity: `/api/activities/ffd08c52288c`,
+    })
+    expect(postRes.status()).toBe(201)
+    const body = await postRes.json()
+    const newScheduleEntryUri = body._links.self.href
+
+    try {
+      await waitForCacheMiss(api, collectionIri)
+      await waitForCacheMiss(api, inFilterUri)
+      await waitForCacheMiss(api, excludedUri)
+      await expectCacheHit(api, inFilterUri)
+    } finally {
+      await apiDelete(api, newScheduleEntryUri)
+    }
+
+    await waitForCacheMiss(api, inFilterUri)
+    await expectCacheHit(api, inFilterUri)
+  })
+
+  test('caches the same params in a different order as a separate entry', async () => {
+    const collectionIri = `/api/periods/${grgrPeriodId}/schedule_entries`
+    const uriA = `${collectionIri}?period=%2Fperiods%2F${grgrPeriodId}&activity=%2Factivities%2Fa13fadc97610`
+    const uriB = `${collectionIri}?activity=%2Factivities%2Fa13fadc97610&period=%2Fperiods%2F${grgrPeriodId}`
+
+    const api = await getAuthContext(bipiUser)
+
+    await apiGet(api, uriA)
+    await expectCacheHit(api, uriA)
+
+    await expectCacheMiss(api, uriB)
+    await expectCacheHit(api, uriB)
+  })
+})
