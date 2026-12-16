@@ -184,13 +184,3 @@ export default {
   },
 }
 </script>
-
-<style scoped>
-.delete-dialog-text p {
-  margin-bottom: 12px;
-}
-
-.delete-dialog-text p:last-child {
-  margin-bottom: 0;
-}
-</style>
