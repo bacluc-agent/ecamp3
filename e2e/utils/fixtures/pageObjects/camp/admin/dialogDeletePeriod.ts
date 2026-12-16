@@ -14,10 +14,9 @@ export class DialogDeletePeriod {
         name: /Löschen/i,
       }
     ),
-    // The explanation paragraph also mentions "Zeitplaneinträge"; the warning is the last one.
-    private readonly _scheduleEntryWarning = _deletePeriodDialogOverlay
-      .getByText(/Zeitplaneinträge/)
-      .last(),
+    private readonly _scheduleEntryWarning = _deletePeriodDialogOverlay.getByText(
+      /Dieser Lagerabschnitt enthält aktuell .*Zeitplaneintr(ag|äge)/
+    ),
     private readonly _lastPeriodWarning = _deletePeriodDialogOverlay.getByText(
       /letzte Lagerabschnitt kann nicht gelöscht werden/i
     ),
