@@ -53,11 +53,13 @@ Port Asiaton, MN 44798-0182', '10529', 'New Kaylinfort', '2022-01-23 16:19:10', 
 	('25a82475e0b7', '5d28f99890bc', true, NULL, 'J+S Kurs', '', NULL, NULL, NULL, NULL, '2024-09-28 21:19:13', '2024-09-28 21:23:05', '3b41dca5c568', '3b41dca5c568', '', NULL, NULL, NULL, NULL, NULL, true, false, NULL, NULL, true, false, NULL, NULL),
 	('dec53345b953', 'e5027d852487', false, NULL, 'MiData Testlager', '', NULL, NULL, NULL, NULL, '2026-09-24 12:15:56', '2026-09-24 12:15:56', '9145944210a7', '9145944210a7', NULL, NULL, NULL, NULL, NULL, NULL, false, false, NULL, NULL, false, false, 'pbsmidata', '123456'),
 	('57b36f776137', 'e5027d852487', true, NULL, 'J+S Lager ab 2027', '', NULL, NULL, NULL, NULL, '2026-10-24 18:55:27', '2026-10-24 18:55:27', '3b41dca5c568', '3b41dca5c568', '', NULL, NULL, NULL, NULL, NULL, true, false, NULL, NULL, true, false, NULL, NULL),
-	('246368fc3a1a', '57b36f776137', false, 'Pfila 2023', 'GRGR nach 2027', 'Grandiose RealityTV Show', 'Adrian Sonderegger', 'Bümplizstrasse 5', '3156', 'Bümpliz', '2026-10-24 19:41:39', '2026-10-24 19:41:39', '9145944210a7', '9145944210a7', 'Abteilung Gryfenberg', 'Pfingstlager', 'Andrea Schneider', NULL, NULL, NULL, false, false, NULL, NULL, false, false, NULL, NULL),
+	('246368fc3a1a', '57b36f776137', false, 'Pfila 2023', 'GRGR nach 2027', 'Grandiose RealityTV Show', 'Adrian Sonderegger', 'Bümplizstrasse 5', '3156', 'Bümpliz', '2026-10-24 19:41:39', '2026-10-24 19:41:39', '9145944210a7', '9145944210a7', 'Abteilung Gryfenberg', 'Pfingstlager', 'Andrea Schneider', NULL, NULL, NULL, false, false, NULL, NULL, false, false, NULL, NULL);
+
+
+
+
+INSERT INTO public.camp (id, campprototypeid, isprototype, shorttitle, title, motto, addressname, addressstreet, addresszipcode, addresscity, createtime, updatetime, creatorid, ownerid, organizer, kind, coachname, coursenumber, coursekind, trainingadvisorname, printyslogoonpicasso, isshared, sharedsince, sharedbyid, ispublic, randomlygenerated, hitobitoprovider, hitobitoeventid) VALUES
 	('f0cbd35f9011', '57b36f776137', false, 'Sola 2023', 'Harry Potter Lager nach 2027', 'Harry Potter', 'Oskar Hugentobler', 'Rainweg 23', '1999', 'Les Bois', '2023-08-08 09:22:58', '2023-08-08 09:23:39', '9145944210a7', '9145944210a7', 'Pfadi Gryfenberg', 'Sommerlager', 'Andrea Schneider', NULL, NULL, NULL, false, false, NULL, NULL, false, false, NULL, NULL);
-
-
-
 INSERT INTO public.activity_progress_label (id, "position", title, createtime, updatetime, campid) VALUES
 	('9e2ddc62b162', 1, 'In Planung', '2023-06-24 21:33:55', '2023-06-24 21:34:04', 'e5027d852487'),
 	('4489d419f7bb', 2, 'Geplant', '2023-06-24 21:34:08', '2023-06-24 21:34:08', 'e5027d852487'),
@@ -102,14 +104,16 @@ INSERT INTO public.activity_progress_label (id, "position", title, createtime, u
 	('0fbe369cde5d', 1, 'In Planung', '2026-10-24 19:41:39', '2026-10-24 19:41:39', '246368fc3a1a'),
 	('8439c2e58a64', 2, 'Geplant', '2026-10-24 19:41:39', '2026-10-24 19:41:39', '246368fc3a1a'),
 	('b2bdd3b8eef4', 3, 'Lagerleitung OK', '2026-10-24 19:41:39', '2026-10-24 19:41:39', '246368fc3a1a'),
-	('9369006e4bb4', 4, 'Coach OK', '2026-10-24 19:41:39', '2026-10-24 19:41:39', '246368fc3a1a'),
+	('9369006e4bb4', 4, 'Coach OK', '2026-10-24 19:41:39', '2026-10-24 19:41:39', '246368fc3a1a');
+
+
+
+
+INSERT INTO public.activity_progress_label (id, "position", title, createtime, updatetime, campid) VALUES
 	('1e2890f45135', 1, 'In Planung', '2023-08-08 09:22:58', '2023-08-08 09:22:58', 'f0cbd35f9011'),
 	('02e52b9a3cc2', 2, 'Geplant', '2023-08-08 09:22:58', '2023-08-08 09:22:58', 'f0cbd35f9011'),
 	('e8ce61b571bb', 3, 'Lagerleitung OK', '2023-08-08 09:22:58', '2023-08-08 09:22:58', 'f0cbd35f9011'),
 	('429a0b67ca34', 4, 'Coach OK', '2023-08-08 09:22:58', '2023-08-08 09:22:58', 'f0cbd35f9011');
-
-
-
 INSERT INTO public.content_node (id, slot, "position", instancename, createtime, updatetime, rootid, parentid, contenttypeid, strategy, data) VALUES
 	('cffc0df3cd43', '1', 1, 'dolores', '2022-01-23 16:19:10', '2022-01-23 16:19:10', '63ad36c59b9e', '63ad36c59b9e', '3ef17bd1df72', 'materialnode', NULL),
 	('f9162b688b25', 'main', 1, NULL, '2023-08-08 07:53:12', '2023-11-12 14:48:15', '2cce9e17a368', '80d79bc8f484', '3ef17bd1df72', 'materialnode', NULL),
@@ -996,7 +1000,6 @@ INSERT INTO public.content_node (id, slot, "position", instancename, createtime,
 	('08a319ff9aad', 'aside-bottom', 0, NULL, '2023-08-08 10:12:15', '2023-11-12 14:27:51', '2df77b3f0723', '5ced2417dbbb', '4f0c657fecef', 'singletext', '{"html": ""}'),
 	('40dd3e9457d6', NULL, 0, 'est', '2023-08-08 10:11:42', '2023-08-08 10:11:42', '40dd3e9457d6', NULL, 'f17470519474', 'columnlayout', '{"columns": [{"slot": "1", "width": 12}]}'),
 	('aa1fbba3f877', NULL, 0, 'est', '2023-08-08 10:14:57', '2023-08-08 10:14:57', 'aa1fbba3f877', NULL, 'f17470519474', 'columnlayout', '{"columns": [{"slot": "1", "width": 12}]}'),
-	('d946a82179ce', 'aside-top', 3, NULL, '2026-10-24 22:05:00', '2026-10-24 22:05:00', '2e23b2b1700f', '619845da53f3', 'e87751a6291b', 'nodata', NULL),
 	('2df77b3f0723', NULL, 0, 'est', '2023-08-08 10:12:15', '2023-08-08 10:12:15', '2df77b3f0723', NULL, 'f17470519474', 'columnlayout', '{"columns": [{"slot": "1", "width": 12}]}'),
 	('f814604d5cc4', 'aside-bottom', 0, NULL, '2023-08-08 09:53:49', '2023-11-12 14:18:52', '8371c12ee053', '1b04e9260129', '4f0c657fecef', 'singletext', '{"html": ""}'),
 	('5dde5ccdbbbe', 'aside-top', 0, NULL, '2023-08-08 09:53:49', '2023-11-12 14:19:04', '8371c12ee053', '1b04e9260129', '318e064ea0c9', 'singletext', '{"html": ""}'),
@@ -1157,7 +1160,6 @@ INSERT INTO public.content_node (id, slot, "position", instancename, createtime,
 	('4e2489db9ac0', '1', 0, NULL, '2023-11-12 14:23:18', '2023-11-12 14:23:18', 'b87ef76bcb88', 'b87ef76bcb88', 'a4211c112939', 'responsivelayout', '{"items": [{"slot": "main"}, {"slot": "aside-top"}, {"slot": "aside-bottom"}]}'),
 	('f7ad89a7ad94', 'aside-top', 2, NULL, '2024-09-28 16:54:38', '2024-09-28 16:55:39', '894fb1deeae4', '7199bc9a9992', 'c462edd869f3', 'singletext', '{"html": "<ul><li><p>Die TN setzen sich mit dem Modell von Tuckmann auseinander.</p></li><li><p>Die TN sammeln für jede Phase des Modells von Tuckmann Aufgaben, welche sie als Teamleitung ausführen können oder müssen.</p></li></ul>"}'),
 	('81f4e528f1fc', 'aside-top', 4, NULL, '2024-09-28 17:07:36', '2024-09-28 17:07:36', 'b2140367dd1c', '828b3db50fcd', 'a4211c11211c', 'checklistnode', NULL),
-	('23c2bdd60358', 'aside-top', 3, NULL, '2026-10-24 22:05:00', '2026-10-24 22:05:00', 'ae86fe90d713', '38f9ceef6196', 'e87751a6291b', 'nodata', NULL),
 	('93049f7f3088', 'main', 0, NULL, '2023-08-08 10:20:31', '2023-11-12 14:24:57', 'b2140367dd1c', '828b3db50fcd', 'cfccaecd4bad', 'storyboard', '{"sections": {"3c47dcdf-ed7c-42bc-a12a-9d1a223a6d45": {"column1": "", "column3": "", "position": 2, "column2Html": "<p>Die Erde ist der einzige bekannte Planet, auf dem Leben existiert. Ihr komplexes Ökosystem umfasst vielfältige Lebensformen, die eng miteinander und mit ihrer Umwelt interagieren.</p>"}, "52181da4-8dad-4c39-9584-7bef9a368da1": {"column1": "", "column3": "", "position": 6, "column2Html": "<p>Die Erde ist der einzige bekannte Planet, auf dem Leben existiert. Ihr komplexes Ökosystem umfasst vielfältige Lebensformen, die eng miteinander und mit ihrer Umwelt interagieren.</p>"}, "7504fbf1-d126-44f1-bfab-9cbdb420938a": {"column1": "", "column3": "", "position": 3, "column2Html": "<p>Die Erde ist der einzige bekannte Planet, auf dem Leben existiert. Ihr komplexes Ökosystem umfasst vielfältige Lebensformen, die eng miteinander und mit ihrer Umwelt interagieren.</p>"}, "9c7e117b-cfa2-4d13-84f0-d1ca5bb9f639": {"column1": "", "column3": "", "position": 4, "column2Html": "<p>Die Erde ist der einzige bekannte Planet, auf dem Leben existiert. Ihr komplexes Ökosystem umfasst vielfältige Lebensformen, die eng miteinander und mit ihrer Umwelt interagieren.</p>"}, "edf482ed-9f67-4ab7-ab96-4ed337debb00": {"column1": "", "column3": "", "position": 5, "column2Html": "<p>Die Erde ist der einzige bekannte Planet, auf dem Leben existiert. Ihr komplexes Ökosystem umfasst vielfältige Lebensformen, die eng miteinander und mit ihrer Umwelt interagieren.</p>"}, "effa3fa5-cd07-4e82-a8aa-198ed9a7c1d4": {"column1": "", "column3": "", "position": 1, "column2Html": "<p>Die Erde ist der einzige bekannte Planet, auf dem Leben existiert. Ihr komplexes Ökosystem umfasst vielfältige Lebensformen, die eng miteinander und mit ihrer Umwelt interagieren.</p>"}}}'),
 	('828b3db50fcd', '1', 0, NULL, '2023-11-12 14:24:46', '2023-11-12 14:24:46', 'b2140367dd1c', 'b2140367dd1c', 'a4211c112939', 'responsivelayout', '{"items": [{"slot": "main"}, {"slot": "aside-top"}, {"slot": "aside-bottom"}]}'),
 	('3cb279d6b1e5', 'main', 0, NULL, '2023-08-08 09:56:45', '2023-11-12 14:25:29', '09dc148c88c3', 'fb1eb84a9008', 'cfccaecd4bad', 'storyboard', '{"sections": {"7412b417-389b-4458-b3dc-af3626a34b30": {"column1": "", "column3": "", "position": 1, "column2Html": "<p><br />In den letzten Jahrzehnten hat sich die Technologie in rasantem Tempo entwickelt und hat nahezu alle Aspekte unseres Lebens beeinflusst. Diese Entwicklung hat zahlreiche positive Auswirkungen, darunter verbesserte Kommunikation, effizientere Arbeitsprozesse und eine Fülle von Informationsquellen. Dennoch bringt sie auch Herausforderungen mit sich, die es zu bewältigen gilt.</p><p>Zu den positiven Aspekten gehören:</p><ol><li><p><strong>Kommunikation</strong>: Technologische Fortschritte haben die Kommunikation revolutioniert. Menschen können weltweit in Echtzeit miteinander in Verbindung treten, sei es über soziale Medien, Videoanrufe oder Nachrichten-Apps.</p></li><li><p><strong>Effizienzsteigerung</strong>: Technologie hat Arbeitsabläufe in vielen Branchen optimiert. Automatisierung, künstliche Intelligenz und maschinelles Lernen tragen dazu bei, Aufgaben schneller und präziser zu erledigen.</p></li><li><p><strong>Zugang zu Informationen</strong>: Das Internet bietet einen beispiellosen Zugang zu Wissen und Informationen. Bildung, Forschung und Lernen sind global zugänglich und erschwinglich geworden.</p></li></ol><p>Allerdings gibt es auch einige Herausforderungen:</p><ol><li><p><strong>Datenschutz</strong>: Die digitale Vernetzung führt zu Bedenken hinsichtlich Datenschutz und Privatsphäre. Persönliche Daten können leicht in die falschen Hände geraten.</p></li><li><p><strong>Abhängigkeit</strong>: Die zunehmende Abhängigkeit von Technologie kann negative Auswirkungen auf soziale Interaktionen und die physische Gesundheit haben.</p></li><li><p><strong>Ungleichheit</strong>: Technologische Fortschritte können zu einer Kluft zwischen Technologie-Nutzern und -Nichtnutzern führen, was soziale Ungleichheit verstärken kann.</p></li></ol><p>Es ist wichtig, die Vorteile der Technologie zu nutzen, während gleichzeitig bewusst mit ihren Herausforderungen umgegangen wird, um eine ausgewogene und nachhaltige Zukunft zu gestalten.</p>"}}}'),
@@ -1323,7 +1325,6 @@ INSERT INTO public.content_node (id, slot, "position", instancename, createtime,
 	('3e0e6299c4c6', 'aside-top', 3, NULL, '2026-10-24 19:41:39', '2026-10-24 19:41:39', 'e594cf3e37ec', '7c6ea79bb62a', 'e87751a6291b', 'nodata', NULL),
 	('322c18657f7d', 'main', 0, NULL, '2026-10-24 19:41:39', '2026-10-24 19:41:39', 'e594cf3e37ec', '7c6ea79bb62a', 'cfccaecd4bad', 'storyboard', '{"sections": {"4c126a50-f729-46a7-8326-811586922995": {"column1": "", "column3": "", "position": 1, "column2Html": ""}}}'),
 	('6194b2b92efd', 'main', 1, NULL, '2026-10-24 19:41:39', '2026-10-24 19:41:39', 'e594cf3e37ec', '7c6ea79bb62a', '3ef17bd1df72', 'materialnode', NULL),
-	('fd602b900837', 'aside-top', 3, NULL, '2026-10-24 22:05:00', '2026-10-24 22:05:00', '4ed68d172f29', '093f1a2d287f', 'e87751a6291b', 'nodata', NULL),
 	('3cee63891d38', NULL, 0, NULL, '2026-10-24 19:41:39', '2026-10-24 19:41:39', '3cee63891d38', NULL, 'f17470519474', 'columnlayout', '{"columns": [{"slot": "1", "width": 12}]}'),
 	('e25014fdfa34', '1', 0, NULL, '2026-10-24 19:41:39', '2026-10-24 19:41:39', '3cee63891d38', '3cee63891d38', 'f17470519474', 'columnlayout', '{"columns": [{"slot": "1", "width": 5}, {"slot": "2", "width": 7}]}'),
 	('65bb3640b19a', '1', 0, NULL, '2026-10-24 19:41:39', '2026-10-24 19:41:39', '3cee63891d38', 'e25014fdfa34', '318e064ea0c9', 'singletext', '{"html": ""}'),
@@ -1375,8 +1376,6 @@ INSERT INTO public.content_node (id, slot, "position", instancename, createtime,
 	('958c909e3d8f', 'main', 0, NULL, '2023-08-08 08:23:23', '2023-11-12 14:59:02', 'ae86fe90d713', '38f9ceef6196', 'cfccaecd4bad', 'storyboard', '{"sections": {"4c126a50-f729-46a7-8326-811586922995": {"column1": "00.00", "column3": "", "position": 1, "column2Html": "<p>Jemand liest das Verspechen lauf vor.</p><p>Wir machen vier (Je nach anmeldungen fünf) Gruppen.</p><p>in Posten besprechen sie mit einem Leiter ein Stück des Versprechens.</p><p>bedeutung, umsetzung etc.</p><p>Posten 1: Ich verspreche/ mein Möglichstes zu tun</p><p>Posten 2: mich immer von neuem mit dem Pfadigesetz auseinanderzusetzen</p><p>Posten3:mich in jeder Gemeinschaft einzusetzen, in der ich lebe</p><p>Posten4:Nach Sinn und Ziel meines Lebens zu suchen</p><p>Posten5:zusammen mit euch allen</p>"}, "dfb372d7-89f4-42a8-bf03-f3bca75c9a45": {"column1": "1.00", "column3": "", "position": 2, "column2Html": "<p>Wir lernen das Pfadiversprechen mit dem \"Ich packe in meinen Rucksack\"-Spiel</p><p>Es beginnt jeamd und sagt \"Ich...\" und dann der reihe nach immer wieder holen was die andern zuvor gesagt haben und das nächste Wort des Versprechens nennen.</p>"}}}'),
 	('38f9ceef6196', '1', 0, NULL, '2023-11-12 14:58:49', '2023-11-12 14:58:49', 'ae86fe90d713', 'ae86fe90d713', 'a4211c112939', 'responsivelayout', '{"items": [{"slot": "main"}, {"slot": "aside-top"}, {"slot": "aside-bottom"}]}'),
 	('eaf88d3ea524', NULL, 0, 'est', '2023-08-08 08:17:36', '2023-08-08 08:17:36', 'eaf88d3ea524', NULL, 'f17470519474', 'columnlayout', '{"columns": [{"slot": "1", "width": 12}]}'),
-	('13949051c870', 'aside-top', 0, NULL, '2023-08-08 08:18:24', '2023-11-12 14:55:25', '4721ace3c25a', '043c5012576d', '318e064ea0c9', 'singletext', '{"html": "<p>Die eingeborenen greifen uns an und klauen uns unser essen.</p>"}'),
-	('2c28334f4afc', 'aside-top', 3, NULL, '2026-10-24 22:05:00', '2026-10-24 22:05:00', '0534713bdf31', 'e32e86753d67', 'e87751a6291b', 'nodata', NULL),
 	('afa3dffbbd70', 'main', 0, NULL, '2023-08-08 08:17:36', '2023-11-12 14:43:08', 'eaf88d3ea524', '180090670206', 'cfccaecd4bad', 'storyboard', '{"sections": {"3fa678eb-1a3d-42da-9daa-19e9664fd63b": {"column1": "00:02", "column3": "", "position": 2, "column2Html": "<p>Um die Gruppen einzuteilen machen wir ein Atömle: Es rennen alle durcheinander und eine Leitperson sagt eine Zahl. Nun müssen die TN''s sich in Gruppen dieser Anzahl stellen. Alle die nicht in einer Gruppe (einem Atom) sind scheiden aus und werden in Gruppen eingeteilt</p>"}, "7412b417-389b-4458-b3dc-af3626a34b30": {"column1": "00:00", "column3": "", "position": 1, "column2Html": "<p>Wir besammeln uns beim Bahnhof Oerlikon und gehen nach der Besammlung zum MFO-Park.</p><p>Die Leiter haben leider die Flugtickets verloren. Die Einzelteile sind nun in ganz Oerlikon verteilt. Wir müssen sie nun wieder einsammeln.</p>"}, "c7e48445-4713-436e-b55a-93a9a81af9b3": {"column1": "00:10", "column3": "", "position": 3, "column2Html": "<p>Jede Gruppe bekommt eine Karte und es findet ein Stern-OL statt.</p><p>Bei jedem Posten finden sie einen Teil des Tickets</p><p>Jede Gruppe muss bei jedem Posten vorbei.</p>"}, "daa44c26-3ee8-4903-9a20-ab5853775d01": {"column1": "00:50", "column3": "", "position": 4, "column2Html": "<p>Alle Gruppen waren bei allen Posten. Nun müssen sie die Tickets zusammensetzten</p>"}}}'),
 	('64ccaabb79bf', 'aside-top', 0, NULL, '2023-08-08 08:17:36', '2023-11-12 14:43:13', 'eaf88d3ea524', '180090670206', '318e064ea0c9', 'singletext', '{"html": "<p>Unsere Flugtickets sind davongeflogen (Wind) wir müssen sie wieder einsammeln</p>"}'),
 	('f0c5556213d6', 'aside-top', 1, NULL, '2023-08-08 08:17:36', '2023-11-12 14:43:10', 'eaf88d3ea524', '180090670206', '44dcc7493c65', 'singletext', '{"html": ""}'),
@@ -1400,7 +1399,6 @@ INSERT INTO public.content_node (id, slot, "position", instancename, createtime,
 	('8a39f77b5113', NULL, 0, NULL, '2023-08-08 08:19:40', '2023-08-08 08:19:40', '8a39f77b5113', NULL, 'f17470519474', 'columnlayout', '{"columns": [{"slot": "1", "width": 12}]}'),
 	('dcbc74623ca2', '1', 0, NULL, '2023-11-12 14:46:00', '2023-11-12 14:46:00', 'a724220f64e0', 'a724220f64e0', 'a4211c112939', 'responsivelayout', '{"items": [{"slot": "main"}, {"slot": "aside-top"}, {"slot": "aside-bottom"}]}'),
 	('4721ace3c25a', NULL, 0, 'est', '2023-08-08 08:18:24', '2023-08-08 08:18:24', '4721ace3c25a', NULL, 'f17470519474', 'columnlayout', '{"columns": [{"slot": "1", "width": 12}]}'),
-	('bd01bd11617b', 'main', 1, NULL, '2023-08-08 08:23:36', '2023-11-12 15:02:45', '0534713bdf31', 'e32e86753d67', '3ef17bd1df72', 'materialnode', NULL),
 	('44f96945ef54', 'main', 0, NULL, '2023-08-08 08:19:40', '2023-11-12 14:45:32', '8a39f77b5113', '605eeb778cfb', 'cfccaecd4bad', 'storyboard', '{"sections": {"74c50d9d-420c-4e97-aba9-625d3f4e9ae9": {"column1": "0:30", "column3": "", "position": 3, "column2Html": "<p>Da wir uns auf einem Langstreckenflug befinden, können die müden Passagiere sich auf die Schlafplätze begeben (Zähneputzen und in die Zelter gehen). Der Flug beginnt.</p>"}, "97651e91-11f1-4d99-bc4f-f1ee9a01657f": {"column1": "0:15", "column3": "", "position": 2, "column2Html": "<p>Um zum Flugzeug zu kommen laufen wir mit einem Flughafenmensch entlang der Flugpiste (mit Kerzen oder Leuchtstäbli abgesteckt). Wir setzen uns alle im Flugzeug (Pflanzentunnel Familie Amacher, alternative: jedes Kind liegt schon an seinen Schlafplatz symbolisch für Sitzplatz) in Reihen hin (wie im Flugi). Die Flugbegleiterin / Der Flugbegleiter erklärt uns die Sicherheitsregeln und der Pilot wünscht uns einen guten Flug.</p>"}, "effa3fa5-cd07-4e82-a8aa-198ed9a7c1d4": {"column1": "0:00", "column3": "", "position": 1, "column2Html": "<p>Um unsere Reise sicher zu starten müssen wir alle durch die Sicherheitskontrolle: Holz Bogen mit Lichter etc wie am Flughafen, Sicherheitskontrolle bei Security (abtasten). Bei einigen TN''s piepst es und wir schmuggeln ihnen unerlaubte Gegenstände wie Wasserpistolen, Trinkflaschen etc. unter. Die TN''s mit unerlaubten Gegenstände müssen als Strafe 5 mal um die Zelter rennen und 10 Liegestützen machen. Sobald alle durch die Kontrolle sind können wir ins Flugzeug.</p>"}}}'),
 	('0a850a635d74', 'aside-top', 0, NULL, '2023-08-08 08:19:40', '2023-11-12 14:45:38', '8a39f77b5113', '605eeb778cfb', '318e064ea0c9', 'singletext', '{"html": "<p>Wir fliegen Ab. Die Flugbegleiter erklären uns wie wir in Notfallsituationen handeln müssen.</p>"}'),
 	('1913e6bd5bb4', 'aside-top', 1, NULL, '2023-08-08 08:19:40', '2023-11-12 14:45:36', '8a39f77b5113', '605eeb778cfb', '44dcc7493c65', 'singletext', '{"html": "<p>Apotheke in Aufenthaltszelt oder Matzelt (Nach SIKO)</p>"}'),
@@ -1420,6 +1418,7 @@ INSERT INTO public.content_node (id, slot, "position", instancename, createtime,
 	('8f3b26bfd6b8', 'aside-top', 1, NULL, '2023-08-08 08:16:48', '2023-11-12 14:46:12', 'a724220f64e0', 'dcbc74623ca2', '44dcc7493c65', 'singletext', '{"html": ""}'),
 	('b62f1309ae66', 'main', 1, NULL, '2023-08-08 08:16:48', '2023-11-12 14:46:04', 'a724220f64e0', 'dcbc74623ca2', '3ef17bd1df72', 'materialnode', NULL),
 	('5f68cfebd0bc', 'aside-bottom', 0, NULL, '2023-08-08 08:16:48', '2023-11-12 14:46:02', 'a724220f64e0', 'dcbc74623ca2', '4f0c657fecef', 'singletext', '{"html": ""}'),
+	('13949051c870', 'aside-top', 0, NULL, '2023-08-08 08:18:24', '2023-11-12 14:55:25', '4721ace3c25a', '043c5012576d', '318e064ea0c9', 'singletext', '{"html": "<p>Die eingeborenen greifen uns an und klauen uns unser essen.</p>"}'),
 	('33a32b133ee3', 'aside-top', 1, NULL, '2023-08-08 08:18:24', '2023-11-12 14:55:23', '4721ace3c25a', '043c5012576d', '44dcc7493c65', 'singletext', '{"html": "<p>Apotheke mitnehmen, Gelände vorher absuchen wegen Gefahren</p>"}'),
 	('e1f03d559685', 'main', 1, NULL, '2023-08-08 08:18:24', '2023-11-12 14:55:09', '4721ace3c25a', '043c5012576d', '3ef17bd1df72', 'materialnode', NULL),
 	('f71074b46c31', 'aside-bottom', 0, NULL, '2023-08-08 08:18:24', '2023-11-12 14:55:15', '4721ace3c25a', '043c5012576d', '4f0c657fecef', 'singletext', '{"html": ""}'),
@@ -1448,6 +1447,7 @@ INSERT INTO public.content_node (id, slot, "position", instancename, createtime,
 	('0534713bdf31', NULL, 0, NULL, '2023-08-08 08:23:36', '2023-08-08 08:23:36', '0534713bdf31', NULL, 'f17470519474', 'columnlayout', '{"columns": [{"slot": "1", "width": 12}]}'),
 	('43ddb25aeee7', 'aside-top', 0, NULL, '2023-08-08 08:23:36', '2023-11-12 15:03:09', '0534713bdf31', 'e32e86753d67', '318e064ea0c9', 'singletext', '{"html": ""}'),
 	('a2cce0909172', 'aside-bottom', 0, NULL, '2023-08-08 08:23:36', '2023-11-12 15:02:44', '0534713bdf31', 'e32e86753d67', '4f0c657fecef', 'singletext', '{"html": ""}'),
+	('bd01bd11617b', 'main', 1, NULL, '2023-08-08 08:23:36', '2023-11-12 15:02:45', '0534713bdf31', 'e32e86753d67', '3ef17bd1df72', 'materialnode', NULL),
 	('52b5a1d12d84', 'aside-top', 1, NULL, '2023-08-08 08:23:36', '2023-11-12 15:03:07', '0534713bdf31', 'e32e86753d67', '1a0f84e322c8', 'multiselect', '{"options": {"security": {"checked": false}, "outdoorTechnique": {"checked": true}, "pioneeringTechnique": {"checked": true}, "natureAndEnvironment": {"checked": false}, "campsiteAndSurroundings": {"checked": true}, "preventionAndIntegration": {"checked": false}}}'),
 	('6c7314beef96', 'main', 0, NULL, '2023-08-08 08:23:36', '2023-11-12 15:02:50', '0534713bdf31', 'e32e86753d67', 'cfccaecd4bad', 'storyboard', '{"sections": {"4c126a50-f729-46a7-8326-811586922995": {"column1": "", "column3": "", "position": 1, "column2Html": "<p>Wir bilden Gruppen in denen wir die einzelnen Lagerbauten wieder korrekt versorgen.</p><p>Gruppe eins: Schlafzelte</p><p>Gruppe zwei: Aufenthaltszelt + Latrine</p>"}, "9208a221-e336-4981-8a33-572b41a3578a": {"column1": "", "column3": "", "position": 2, "column2Html": "<p>Bei den Schlafzelten zeigen die Leiter den Teilnehmern wie sie ein Spatz korrekt abbauen und reinigen. Die Kinder machen das nach.</p>"}, "cb1615ab-c6ce-40ac-8c70-b4a3467dda42": {"column1": "", "column3": "", "position": 3, "column2Html": "<p>Beim Aufenthaltszelt wird den Kindern erklärt was eine A Blache und was eine B Blache ist. Nun müssen die Kinder die A Blachen von den B Blachen trennen und ein Leiter demonstriert ihnen wie man eine Reepschnur korrekt einfädelt. Die Kinder machen das nach und fassen die Blachen in 10erhäufen zusammen. Am schluss machen sie zuerst gemeinsam mit einem Leiter und dann alleine Blachenbünde.</p>"}}}'),
 	('e32e86753d67', '1', 0, NULL, '2023-11-12 15:02:41', '2023-11-12 15:02:41', '0534713bdf31', '0534713bdf31', 'a4211c112939', 'responsivelayout', '{"items": [{"slot": "main"}, {"slot": "aside-top"}, {"slot": "aside-bottom"}]}'),
@@ -1500,6 +1500,15 @@ INSERT INTO public.content_node (id, slot, "position", instancename, createtime,
 	('344ebb50e577', 'aside-top', 3, NULL, '2026-10-24 22:05:00', '2026-10-24 22:05:00', '4721ace3c25a', '043c5012576d', 'e87751a6291b', 'nodata', NULL),
 	('32e8d1ee1ef5', 'aside-top', 3, NULL, '2026-10-24 22:05:00', '2026-10-24 22:05:00', 'ff545aa4f2a7', 'db86f16ab342', 'e87751a6291b', 'nodata', NULL),
 	('55a6c48f5cf1', 'aside-top', 3, NULL, '2026-10-24 22:05:00', '2026-10-24 22:05:00', 'acc0ee54fe99', 'e1a333137a61', 'e87751a6291b', 'nodata', NULL),
+	('d946a82179ce', 'aside-top', 3, NULL, '2026-10-24 22:05:00', '2026-10-24 22:05:00', '2e23b2b1700f', '619845da53f3', 'e87751a6291b', 'nodata', NULL),
+	('23c2bdd60358', 'aside-top', 3, NULL, '2026-10-24 22:05:00', '2026-10-24 22:05:00', 'ae86fe90d713', '38f9ceef6196', 'e87751a6291b', 'nodata', NULL),
+	('fd602b900837', 'aside-top', 3, NULL, '2026-10-24 22:05:00', '2026-10-24 22:05:00', '4ed68d172f29', '093f1a2d287f', 'e87751a6291b', 'nodata', NULL),
+	('2c28334f4afc', 'aside-top', 3, NULL, '2026-10-24 22:05:00', '2026-10-24 22:05:00', '0534713bdf31', 'e32e86753d67', 'e87751a6291b', 'nodata', NULL);
+
+
+
+
+INSERT INTO public.content_node (id, slot, "position", instancename, createtime, updatetime, rootid, parentid, contenttypeid, strategy, data) VALUES
 	('b200210eb984', NULL, 0, NULL, '2023-08-08 09:49:23', '2023-08-08 09:49:23', 'b200210eb984', NULL, 'f17470519474', 'columnlayout', '{"columns": [{"slot": "1", "width": 12}]}'),
 	('9b1e38e01d3d', NULL, 0, NULL, '2023-08-08 09:51:29', '2023-08-08 09:51:29', '9b1e38e01d3d', NULL, 'f17470519474', 'columnlayout', '{"columns": [{"slot": "1", "width": 12}]}'),
 	('80d9389b6a0a', '1', 1, NULL, '2024-04-01 18:07:06', '2024-04-01 18:07:06', '9b1e38e01d3d', '9b1e38e01d3d', '3ef17bd1df72', 'materialnode', NULL),
@@ -1829,9 +1838,6 @@ INSERT INTO public.content_node (id, slot, "position", instancename, createtime,
 	('e744c055498a', 'aside-bottom', 0, NULL, '2023-08-08 10:13:31', '2023-11-12 14:29:00', '592eb6df6809', '8606001999cd', '4f0c657fecef', 'singletext', '{"html": "<p>Baderegeln, Treffpunkt und Aufsichtsposten vor Beginn mit der Gruppe klären.</p>"}'),
 	('4b2f20972393', 'main', 0, NULL, '2023-08-08 10:13:31', '2023-12-03 19:04:45', '592eb6df6809', '8606001999cd', 'cfccaecd4bad', 'storyboard', '{"sections": {"0f1792d0-1b1f-43f5-af15-77a9cb8e5432": {"column1": "", "column3": "", "position": 3, "column2Html": "<p>Zum Abschluss treffen sich alle am vereinbarten Platz, zählen die Gruppe und trocknen sich um.</p>"}, "6cc41aa5-2fd1-4ad6-ab25-260d737062d2": {"column1": "", "column3": "", "position": 2, "column2Html": "<p>Die Häuser absolvieren abwechslungsreiche Wasser- und Randspiele unter ständiger Aufsicht.</p>"}, "7412b417-389b-4458-b3dc-af3626a34b30": {"column1": "", "column3": "", "position": 1, "column2Html": "<p>Die Leiter wiederholen die Baderegeln und teilen die Häuser in überschaubare Gruppen ein.</p>"}}}'),
 	('e1afa6330166', 'aside-top', 2, NULL, '2023-08-08 10:13:31', '2023-08-08 13:39:05', '592eb6df6809', '8606001999cd', 'c9a61096ef01', 'multiselect', '{"options": {"community": {"checked": false}, "gamesAndSports": {"checked": true}, "gettingInvolved": {"checked": false}, "outdoorTechnique": {"checked": false}, "travellingSafety": {"checked": true}, "natureAndEnvironment": {"checked": true}}}');
-
-
-
 INSERT INTO public.category (id, categoryprototypeid, short, name, color, numberingstyle, campid, rootcontentnodeid, createtime, updatetime) VALUES
 	('cf2586caa87c', NULL, 'LS', 'Lagersport', '#4DBB52', '1', '6430aecc5422', '0b8894aba174', '2022-01-23 16:19:10', '2022-01-23 16:19:10'),
 	('dbc3fbcc684c', NULL, 'LS', 'Lagersport', '#4DBB52', '1', 'e5027d852487', 'fb21b1c912fd', '2022-01-23 16:19:10', '2022-02-04 21:43:57'),
@@ -1889,13 +1895,15 @@ INSERT INTO public.category (id, categoryprototypeid, short, name, color, number
 	('311377a80d4f', '84b0ebdf5dc0', 'JS', 'J+S-Aktivität', '#4DBB52', 'A', '57b36f776137', '4704eedfc4d6', '2026-10-24 18:55:27', '2026-10-24 19:01:12'),
 	('3f98e42b6edc', '3909a433bba0', 'ES', 'Essen', '#BBBBBB', '1', '246368fc3a1a', '0b55306b2017', '2026-10-24 19:41:39', '2026-10-24 19:41:39'),
 	('41c56199c140', '311377a80d4f', 'JS', 'J+S-Aktivität', '#4DBB52', 'A', '246368fc3a1a', 'e594cf3e37ec', '2026-10-24 19:41:39', '2026-10-24 19:41:39'),
-	('e6b154e164f4', '7c55d81897bb', 'LP', 'Lagerprogramm', '#90B7E4', '1', '246368fc3a1a', '3cee63891d38', '2026-10-24 19:41:39', '2026-10-24 19:41:39'),
+	('e6b154e164f4', '7c55d81897bb', 'LP', 'Lagerprogramm', '#90B7E4', '1', '246368fc3a1a', '3cee63891d38', '2026-10-24 19:41:39', '2026-10-24 19:41:39');
+
+
+
+
+INSERT INTO public.category (id, categoryprototypeid, short, name, color, numberingstyle, campid, rootcontentnodeid, createtime, updatetime) VALUES
 	('85475b4801b8', '311377a80d4f', 'JS', 'J+S-Aktivität', '#4DBB52', 'A', 'f0cbd35f9011', 'e39972ce941f', '2026-10-24 19:41:39', '2026-10-24 19:41:39'),
 	('c70fdfa029c9', '7c55d81897bb', 'LP', 'Lagerprogramm', '#90B7E4', '1', 'f0cbd35f9011', '606ed7959d6d', '2026-10-24 19:41:39', '2026-10-24 19:41:39'),
 	('2234fabcf2ea', '3909a433bba0', 'ES', 'Essen', '#BBBBBB', '1', 'f0cbd35f9011', '3ff69e895b21', '2026-10-24 19:41:39', '2026-10-24 19:41:39');
-
-
-
 INSERT INTO public.activity (id, title, location, campid, categoryid, rootcontentnodeid, createtime, updatetime, progresslabelid) VALUES
 	('c13b91f0e465', 'nisi', 'Quidem ut sunt et quidem est accusamus aut nemo.', '6430aecc5422', 'cf2586caa87c', '63ad36c59b9e', '2022-01-23 16:19:10', '2022-01-23 16:19:10', NULL),
 	('d3cfa12d19f2', 'iure', 'Cum culpa rem aut rerum.', 'e5027d852487', 'dbc3fbcc684c', 'c9ebda9090f5', '2022-01-23 16:19:10', '2022-01-23 16:19:10', NULL),
@@ -2069,7 +2077,12 @@ INSERT INTO public.activity (id, title, location, campid, categoryid, rootconten
 	('238e8d83e9c2', 'Essen', '', '246368fc3a1a', '3f98e42b6edc', '7ecf7192e61f', '2023-08-08 08:16:01', '2023-08-08 08:16:01', NULL),
 	('7e98007c3587', 'Essen', '', '246368fc3a1a', '3f98e42b6edc', 'e708fdf437cb', '2023-08-08 08:16:10', '2023-08-08 08:16:10', NULL),
 	('bbd384ce970a', 'Essen', '', '246368fc3a1a', '3f98e42b6edc', '73fa58419e97', '2023-08-08 08:16:22', '2023-08-08 08:16:22', NULL),
-	('523257feda05', 'Essen', '', '246368fc3a1a', '3f98e42b6edc', '3eb428de3239', '2023-08-08 08:16:29', '2023-08-08 08:16:29', NULL),
+	('523257feda05', 'Essen', '', '246368fc3a1a', '3f98e42b6edc', '3eb428de3239', '2023-08-08 08:16:29', '2023-08-08 08:16:29', NULL);
+
+
+
+
+INSERT INTO public.activity (id, title, location, campid, categoryid, rootcontentnodeid, createtime, updatetime, progresslabelid) VALUES
 	('f2e45140a72b', 'Zmittag', '', 'f0cbd35f9011', '2234fabcf2ea', 'b200210eb984', '2023-08-08 09:49:23', '2023-08-08 09:49:23', NULL),
 	('46a918cc27ce', 'Zmorge', '', 'f0cbd35f9011', '2234fabcf2ea', '9b1e38e01d3d', '2023-08-08 09:51:29', '2023-08-08 09:51:29', NULL),
 	('282d17e301e2', 'Znacht', '', 'f0cbd35f9011', '2234fabcf2ea', '4304a0090258', '2023-08-08 09:52:49', '2023-08-08 09:52:49', NULL),
@@ -2109,9 +2122,6 @@ INSERT INTO public.activity (id, title, location, campid, categoryid, rootconten
 	('87ac079e6a5e', 'Newgames neben Lagerbau', 'Spielwiese', 'f0cbd35f9011', '85475b4801b8', '06a9d8944690', '2023-08-08 10:16:36', '2023-08-08 13:03:20', '429a0b67ca34'),
 	('23f757e4bc80', 'Wasserspiele in Badi', '', 'f0cbd35f9011', '85475b4801b8', '592eb6df6809', '2023-08-08 10:13:31', '2023-08-08 13:39:05', '429a0b67ca34'),
 	('5377213c89a6', 'SpezEx Erste Hilfe', '', 'f0cbd35f9011', '85475b4801b8', 'ef325c9275f7', '2023-08-08 10:25:47', '2023-11-12 14:32:03', '1e2890f45135');
-
-
-
 INSERT INTO public.camp_collaboration (id, inviteemail, invitekeyhash, status, role, createtime, updatetime, userid, campid, color, abbreviation) VALUES
 	('237abf0bd057', 'e.mail2@test.com', 'myInviteKey2', 'invited', 'member', '2022-01-23 16:19:10', '2022-01-23 16:19:10', NULL, '6430aecc5422', NULL, NULL),
 	('0e524d43e799', NULL, NULL, 'established', 'manager', '2022-01-23 16:19:10', '2022-01-23 16:19:10', 'e7b00084dabf', '6430aecc5422', NULL, NULL),
@@ -2155,7 +2165,12 @@ INSERT INTO public.camp_collaboration (id, inviteemail, invitekeyhash, status, r
 	('ff30ae5cc1b2', NULL, NULL, 'established', 'member', '2023-08-08 07:59:24', '2023-08-08 08:11:28', 'bee7cf5b3871', '246368fc3a1a', NULL, NULL),
 	('fde665a3f462', NULL, NULL, 'established', 'manager', '2023-08-08 07:58:53', '2023-08-08 08:12:12', 'caeba9f7e728', '246368fc3a1a', NULL, NULL),
 	('0d53abe5735b', 'inactive@test.com', '8276b9667d92d4270bccf3f1e5be76f1', 'inactive', 'member', '2023-08-08 07:59:53', '2023-08-08 09:18:22', NULL, '246368fc3a1a', NULL, NULL),
-	('03aa61721c60', NULL, NULL, 'established', 'manager', '2023-08-08 07:53:12', '2023-08-08 07:53:12', '9145944210a7', '246368fc3a1a', NULL, NULL),
+	('03aa61721c60', NULL, NULL, 'established', 'manager', '2023-08-08 07:53:12', '2023-08-08 07:53:12', '9145944210a7', '246368fc3a1a', NULL, NULL);
+
+
+
+
+INSERT INTO public.camp_collaboration (id, inviteemail, invitekeyhash, status, role, createtime, updatetime, userid, campid, color, abbreviation) VALUES
 	('16cd5953d993', NULL, NULL, 'established', 'manager', '2023-08-08 09:22:58', '2023-08-08 09:22:58', '9145944210a7', 'f0cbd35f9011', NULL, NULL),
 	('1280ac8b043a', NULL, 'Ab4V9mmXOhurXKjsaor6Q886HKE=', 'invited', 'manager', '2023-08-08 09:38:27', '2023-08-08 09:43:11', '130684395770', 'f0cbd35f9011', NULL, NULL),
 	('7e1729933819', 'e.mail@test.com', '6HCELEdke4Q4xPlxNfUE2KivuSw=', 'invited', 'member', '2023-08-08 09:37:38', '2023-08-08 09:43:21', NULL, 'f0cbd35f9011', NULL, NULL),
@@ -2163,9 +2178,6 @@ INSERT INTO public.camp_collaboration (id, inviteemail, invitekeyhash, status, r
 	('9b7a0a5aa314', NULL, NULL, 'established', 'member', '2023-08-08 09:36:01', '2023-08-08 09:44:19', 'bae69a1c9fcc', 'f0cbd35f9011', '#ff0080', '🐈‍⬛'),
 	('92a9a837cbbb', NULL, NULL, 'established', 'member', '2023-08-08 09:38:01', '2023-08-08 09:44:50', 'caeba9f7e728', 'f0cbd35f9011', NULL, 'Ca'),
 	('7e775cd38425', NULL, NULL, 'established', 'manager', '2023-08-08 09:37:16', '2023-08-08 09:45:21', 'bee7cf5b3871', 'f0cbd35f9011', NULL, NULL);
-
-
-
 INSERT INTO public.activity_responsible (id, createtime, updatetime, activityid, campcollaborationid) VALUES
 	('c2e84a852a64', '2022-01-23 16:19:10', '2022-01-23 16:19:10', 'c13b91f0e465', '0e524d43e799'),
 	('4df913eee4de', '2022-01-23 16:19:10', '2022-01-23 16:19:10', 'd3cfa12d19f2', '2c313fa367b3'),
@@ -2302,7 +2314,12 @@ INSERT INTO public.activity_responsible (id, createtime, updatetime, activityid,
 	('28f0bc89033c', '2023-08-08 09:10:03', '2023-08-08 09:10:03', 'c5a969e61e4e', 'ff30ae5cc1b2'),
 	('094ae9aeb3dc', '2023-08-08 08:53:02', '2023-08-08 08:53:02', '03cf7d5a4736', 'ff30ae5cc1b2'),
 	('91acd7e0fc9a', '2023-08-08 09:08:56', '2023-08-08 09:08:56', '8a20548cb377', '03aa61721c60'),
-	('2768c6f264a0', '2023-11-12 14:50:12', '2023-11-12 14:50:12', '8a27366e23d7', 'ff30ae5cc1b2'),
+	('2768c6f264a0', '2023-11-12 14:50:12', '2023-11-12 14:50:12', '8a27366e23d7', 'ff30ae5cc1b2');
+
+
+
+
+INSERT INTO public.activity_responsible (id, createtime, updatetime, activityid, campcollaborationid) VALUES
 	('baa8cac6bb5e', '2023-08-08 12:44:20', '2023-08-08 12:44:20', 'c00a390c68d2', '16cd5953d993'),
 	('8e29d1f78071', '2023-08-08 12:53:47', '2023-08-08 12:53:47', 'faa8eadb47f8', '1280ac8b043a'),
 	('4e14c7d346da', '2023-08-08 13:02:51', '2023-08-08 13:02:51', '87ac079e6a5e', '5d07fe802d0e'),
@@ -2328,9 +2345,6 @@ INSERT INTO public.activity_responsible (id, createtime, updatetime, activityid,
 	('500147b8b9e3', '2023-08-08 13:42:32', '2023-08-08 13:42:32', 'd9f7b5c7c026', '9b7a0a5aa314'),
 	('dc5c2540ccb5', '2023-08-08 13:42:59', '2023-08-08 13:42:59', '5377213c89a6', '1280ac8b043a'),
 	('0fb0c296a0f2', '2023-08-08 13:43:28', '2023-08-08 13:43:28', '223d48c5f1aa', '92a9a837cbbb');
-
-
-
 INSERT INTO public.category_contenttype (category_id, contenttype_id) VALUES
 	('84b0ebdf5dc0', '44dcc7493c65'),
 	('84b0ebdf5dc0', '318e064ea0c9'),
@@ -2514,7 +2528,12 @@ INSERT INTO public.category_contenttype (category_id, contenttype_id) VALUES
 	('e6b154e164f4', 'cfccaecd4bad'),
 	('e6b154e164f4', '318e064ea0c9'),
 	('41c56199c140', 'c9a61096ef01'),
-	('41c56199c140', 'e87751a6291b'),
+	('41c56199c140', 'e87751a6291b');
+
+
+
+
+INSERT INTO public.category_contenttype (category_id, contenttype_id) VALUES
 	('85475b4801b8', 'f17470519474'),
 	('85475b4801b8', '3ef17bd1df72'),
 	('85475b4801b8', '4f0c657fecef'),
@@ -2529,9 +2548,6 @@ INSERT INTO public.category_contenttype (category_id, contenttype_id) VALUES
 	('c70fdfa029c9', '318e064ea0c9'),
 	('85475b4801b8', 'c9a61096ef01'),
 	('85475b4801b8', 'e87751a6291b');
-
-
-
 INSERT INTO public.checklist (id, createtime, updatetime, name, campid, isprototype, checklistprototypeid) VALUES
 	('ebbd0c61eb85', '2024-09-28 16:41:19', '2024-09-28 16:41:19', 'Ausbildungsziele', '5d28f99890bc', false, NULL),
 	('261ab1ae2947', '2025-05-05 14:37:17', '2025-07-14 12:36:47', 'MSdS Aumonier·ère', NULL, true, NULL),
@@ -4901,12 +4917,14 @@ INSERT INTO public.period (id, description, start, "end", createtime, updatetime
 	('c550b8707c26', 'Nachweekend', '2036-08-09', '2036-08-10', '2025-04-12 22:30:55', '2025-04-12 22:30:55', '6973c230d6b1', NULL),
 	('8852c61e4ed9', 'Hauptlager', '2036-01-01', '2036-02-01', '2026-09-24 12:15:56', '2026-09-24 12:15:56', 'dec53345b953', '7890'),
 	('0257e5614e24', 'Hauptlager', '2022-01-01', '2022-01-01', '2026-10-24 18:55:27', '2026-10-24 18:55:27', '57b36f776137', NULL),
-	('45b93e3dbb5f', 'Hauptlager', '2036-05-10', '2036-05-13', '2023-08-08 07:53:12', '2023-08-08 07:53:12', '246368fc3a1a', NULL),
+	('45b93e3dbb5f', 'Hauptlager', '2036-05-10', '2036-05-13', '2023-08-08 07:53:12', '2023-08-08 07:53:12', '246368fc3a1a', NULL);
+
+
+
+
+INSERT INTO public.period (id, description, start, "end", createtime, updatetime, campid, hitobitoid) VALUES
 	('94954c0a7370', 'Hauptlager', '2036-07-13', '2036-07-20', '2023-08-08 09:22:58', '2023-08-08 09:48:01', 'f0cbd35f9011', NULL),
 	('d24f58cf35d8', 'Nachweekend', '2036-08-09', '2036-08-10', '2025-04-12 22:30:55', '2025-04-12 22:30:55', 'f0cbd35f9011', NULL);
-
-
-
 INSERT INTO public.day (id, dayoffset, createtime, updatetime, periodid) VALUES
 	('9a23375e49ba', 0, '2022-01-23 16:19:10', '2022-01-23 16:19:10', 'ff755e56fe79'),
 	('c163dc9c0862', 0, '2022-01-23 16:19:10', '2022-01-23 16:19:10', 'a12a9154b43b'),
@@ -4986,7 +5004,12 @@ INSERT INTO public.day (id, dayoffset, createtime, updatetime, periodid) VALUES
 	('de96de86da68', 0, '2023-08-08 07:53:12', '2023-08-08 07:53:12', '45b93e3dbb5f'),
 	('fe09389bc115', 1, '2023-08-08 07:53:12', '2023-08-08 07:53:12', '45b93e3dbb5f'),
 	('a8710f1d04c0', 2, '2023-08-08 07:53:12', '2023-08-08 07:53:12', '45b93e3dbb5f'),
-	('4869d25e16bc', 3, '2023-08-08 07:53:12', '2023-08-08 07:53:12', '45b93e3dbb5f'),
+	('4869d25e16bc', 3, '2023-08-08 07:53:12', '2023-08-08 07:53:12', '45b93e3dbb5f');
+
+
+
+
+INSERT INTO public.day (id, dayoffset, createtime, updatetime, periodid) VALUES
 	('f03602959cf0', 0, '2023-08-08 09:22:58', '2023-08-08 09:22:58', '94954c0a7370'),
 	('d363f48f7ca8', 1, '2023-08-08 09:22:58', '2023-08-08 09:22:58', '94954c0a7370'),
 	('fc2faf4ace49', 2, '2023-08-08 09:22:58', '2023-08-08 09:22:58', '94954c0a7370'),
@@ -4997,9 +5020,6 @@ INSERT INTO public.day (id, dayoffset, createtime, updatetime, periodid) VALUES
 	('ee24b43b4b41', 7, '2023-08-08 09:22:58', '2023-08-08 09:22:58', '94954c0a7370'),
 	('d0d7a63f34ac', 0, '2025-04-12 22:30:55', '2025-04-12 22:30:55', 'd24f58cf35d8'),
 	('f69e9867b82a', 1, '2025-04-12 22:30:55', '2025-04-12 22:30:55', 'd24f58cf35d8');
-
-
-
 INSERT INTO public.day_responsible (id, createtime, updatetime, dayid, campcollaborationid) VALUES
 	('78d5d2ec7036', '2022-01-23 16:19:10', '2022-01-23 16:19:10', '9a23375e49ba', '0e524d43e799'),
 	('f3a25527bb83', '2022-01-23 16:19:10', '2022-01-23 16:19:10', 'c163dc9c0862', '2c313fa367b3'),
@@ -5118,7 +5138,12 @@ INSERT INTO public.material_list (id, materiallistprototypeid, name, createtime,
 	('d9c18d42c32a', NULL, NULL, '2023-08-08 07:58:53', '2023-08-08 07:58:53', '246368fc3a1a', 'fde665a3f462'),
 	('755b9b4de0a0', NULL, NULL, '2023-08-08 07:59:24', '2023-08-08 07:59:24', '246368fc3a1a', 'ff30ae5cc1b2'),
 	('a0cdf1098b59', NULL, NULL, '2023-08-08 07:59:53', '2023-08-08 07:59:53', '246368fc3a1a', '0d53abe5735b'),
-	('88baf90c0237', NULL, NULL, '2023-08-08 08:03:06', '2023-08-08 08:03:06', '246368fc3a1a', 'aca168b1c9df'),
+	('88baf90c0237', NULL, NULL, '2023-08-08 08:03:06', '2023-08-08 08:03:06', '246368fc3a1a', 'aca168b1c9df');
+
+
+
+
+INSERT INTO public.material_list (id, materiallistprototypeid, name, createtime, updatetime, campid, campcollaborationid) VALUES
 	('00fe145e8d1f', 'a69b2d247be3', 'Baumarkt', '2023-08-08 07:53:12', '2023-08-08 07:53:12', 'f0cbd35f9011', NULL),
 	('aea5e676c0f4', '387e6dbe2cbb', 'Pfadiheim', '2023-08-08 07:53:12', '2023-08-08 07:53:12', 'f0cbd35f9011', NULL),
 	('b9b254797025', '58723b211d16', 'J+S', '2023-08-08 07:53:12', '2023-08-08 07:53:12', 'f0cbd35f9011', NULL),
@@ -5131,9 +5156,6 @@ INSERT INTO public.material_list (id, materiallistprototypeid, name, createtime,
 	('a975895edd4f', NULL, NULL, '2023-08-08 09:37:38', '2023-08-08 09:37:38', 'f0cbd35f9011', '7e1729933819'),
 	('6be74a0368bc', NULL, NULL, '2023-08-08 09:38:01', '2023-08-08 09:38:01', 'f0cbd35f9011', '92a9a837cbbb'),
 	('f881dc9b2e9b', NULL, NULL, '2023-08-08 09:38:27', '2023-08-08 09:38:27', 'f0cbd35f9011', '1280ac8b043a');
-
-
-
 INSERT INTO public.material_item (id, article, quantity, unit, createtime, updatetime, materiallistid, periodid, materialnodeid, campid, done) VALUES
 	('419b8e7addb9', 'Lagerapotheke', 1, NULL, '2022-01-23 16:19:10', '2022-01-23 16:19:10', '9869949f344f', 'ff755e56fe79', NULL, '6430aecc5422', false),
 	('e91ec866d090', 'Lagerapotheke', 1, NULL, '2022-01-23 16:19:10', '2022-01-23 16:19:10', 'd26923cc560d', 'a12a9154b43b', NULL, 'e5027d852487', false),
@@ -5273,7 +5295,15 @@ INSERT INTO public.material_item (id, article, quantity, unit, createtime, updat
 	('5aaf6a58a45a', 'Karten', 5, 'St', '2023-08-08 09:19:48', '2023-08-08 09:19:48', 'a0cdf1098b59', NULL, '4e34146c28ec', '246368fc3a1a', false),
 	('33fe370a2c99', 'Karten Umgebung', 5, NULL, '2023-11-12 14:54:25', '2023-11-12 14:54:25', '755b9b4de0a0', NULL, 'bc42924df1d1', '246368fc3a1a', false),
 	('b15d65225d65', 'Schokolade', 1, 'Tafel', '2023-11-12 14:54:35', '2023-11-12 14:54:35', '8c68e9873ce9', NULL, 'bc42924df1d1', '246368fc3a1a', false),
-	('d22c516c7431', 'Sichtmäppli', 5, NULL, '2023-11-12 14:54:48', '2023-11-12 14:54:48', '755b9b4de0a0', NULL, 'bc42924df1d1', '246368fc3a1a', false),
+	('d22c516c7431', 'Sichtmäppli', 5, NULL, '2023-11-12 14:54:48', '2023-11-12 14:54:48', '755b9b4de0a0', NULL, 'bc42924df1d1', '246368fc3a1a', false);
+
+
+
+
+
+
+
+INSERT INTO public.material_item (id, article, quantity, unit, createtime, updatetime, materiallistid, periodid, materialnodeid, campid, done) VALUES
 	('f9e4b1dcd8d2', 'Gruppenbillet', 1, NULL, '2023-08-08 12:47:56', '2023-08-08 12:47:56', '24e6b1a05d9e', NULL, 'b70f606a7374', 'f0cbd35f9011', false),
 	('8169bbdeac52', 'Apotheke', 1, NULL, '2023-08-08 12:48:07', '2023-08-08 12:48:07', '24e6b1a05d9e', NULL, 'b70f606a7374', 'f0cbd35f9011', false),
 	('f69b7f59b3b7', 'Teilnehmerliste', 1, NULL, '2023-08-08 12:48:19', '2023-08-08 12:48:19', '24e6b1a05d9e', NULL, 'b70f606a7374', 'f0cbd35f9011', false),
@@ -5303,12 +5333,6 @@ INSERT INTO public.material_item (id, article, quantity, unit, createtime, updat
 	('80bcd9e3f1ac', 'Knoblauch', 4, NULL, '2023-08-08 13:33:09', '2023-08-08 13:33:09', '56ec9504a667', NULL, 'ace0050db2b9', 'f0cbd35f9011', false),
 	('7e0f7be24593', 'Zucker', 800, 'g', '2023-08-08 13:33:22', '2023-08-08 13:33:22', '56ec9504a667', NULL, 'ace0050db2b9', 'f0cbd35f9011', false),
 	('c39175677059', 'Zauberhüte', NULL, NULL, '2024-04-01 18:08:01', '2024-04-01 18:08:01', 'aea5e676c0f4', NULL, '80d9389b6a0a', 'f0cbd35f9011', false);
-
-
-
-
-
-
 INSERT INTO public.schedule_entry (id, startoffset, endoffset, "left", width, createtime, updatetime, periodid, activityid, ysphysicalactivitydurationminutes) VALUES
 	('49334ec99fc4', 600, 660, 0, 1, '2022-01-23 16:19:10', '2022-01-23 16:19:10', 'ff755e56fe79', 'c13b91f0e465', NULL),
 	('2dbeb6095bd8', 660, 720, 0, 1, '2022-01-23 16:19:10', '2022-01-23 16:19:10', 'a12a9154b43b', 'd3cfa12d19f2', NULL),
@@ -5616,7 +5640,12 @@ INSERT INTO public.schedule_entry (id, startoffset, endoffset, "left", width, cr
 	('1b71edbc9ef5', 4860, 5040, 0, 1, '2023-08-08 08:23:36', '2023-08-08 08:23:36', '45b93e3dbb5f', 'c5a969e61e4e', 120),
 	('2c7173e93ec0', 3360, 3390, 0, 1, '2023-08-08 08:16:54', '2023-08-08 08:17:14', '45b93e3dbb5f', '03cf7d5a4736', 30),
 	('ce63c446234c', 4770, 4800, 0, 1, '2023-08-08 08:17:01', '2023-08-08 08:17:01', '45b93e3dbb5f', '8a20548cb377', 30),
-	('d2d0ade6cf24', 2100, 2190, 0, 1, '2023-11-12 14:49:59', '2023-11-12 14:49:59', '45b93e3dbb5f', '8a27366e23d7', 90),
+	('d2d0ade6cf24', 2100, 2190, 0, 1, '2023-11-12 14:49:59', '2023-11-12 14:49:59', '45b93e3dbb5f', '8a27366e23d7', 90);
+
+
+
+
+INSERT INTO public.schedule_entry (id, startoffset, endoffset, "left", width, createtime, updatetime, periodid, activityid, ysphysicalactivitydurationminutes) VALUES
 	('1a9e2af6c7a0', 1890, 1920, 0, 1, '2023-08-08 09:53:49', '2023-08-08 09:53:49', '94954c0a7370', '74de53d30c92', 30),
 	('18d75bf0217f', 3330, 3360, 0, 1, '2023-08-08 09:54:05', '2023-08-08 09:54:14', '94954c0a7370', '805012dce86a', 30),
 	('48f134af96d4', 4770, 4800, 0, 1, '2023-08-08 09:54:22', '2023-08-08 09:54:22', '94954c0a7370', '11cde1df005e', 30),
