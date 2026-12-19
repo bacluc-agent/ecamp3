@@ -1,10 +1,7 @@
 import { expect } from '@playwright/test'
 import { test } from '@/utils/etest'
 
-test('deleting a period require an exact description', async ({
-  createCamp,
-  runId,
-}) => {
+test('deleting a period require an exact description', async ({ createCamp, runId }) => {
   const camp = await createCamp('J+S Lager ab 2027')
   const periods = camp.periodList
   const secondPeriod = `Second period ${runId}`

@@ -60,8 +60,14 @@ export class DialogDeletePeriod {
   }
 
   @boxedStep
+  async close() {
+    await expect(this._deletePeriodDialogOverlay).toBeHidden()
+  }
+
+  @boxedStep
   async confirmDeletePeriod() {
     await this._deletePeriodButton.click()
+    await this.close()
     return this
   }
 }

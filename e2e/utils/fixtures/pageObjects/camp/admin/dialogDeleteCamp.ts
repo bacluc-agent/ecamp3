@@ -26,7 +26,7 @@ export class DialogDeleteCamp {
   }
 
   @boxedStep
-  async submit() {
+  async confirmDeleteCamp() {
     const deleteResponse = this._page.waitForResponse(
       (response) =>
         response.request().method() === 'DELETE' &&

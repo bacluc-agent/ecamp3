@@ -22,9 +22,7 @@ export class CampProgram {
     _blockCategorySelectElement = _createActivityDialog.locator(
       '[name="category"] .v-select'
     ),
-    private readonly _blockCategorySelect = new ESelect(
-      _blockCategorySelectElement,
-    ),
+    private readonly _blockCategorySelect = new ESelect(_blockCategorySelectElement),
     private readonly _createActivitySubmitButton = _createActivityDialog.getByRole(
       'button',
       {

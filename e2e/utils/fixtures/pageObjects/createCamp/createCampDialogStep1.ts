@@ -14,9 +14,7 @@ export class CreateCampDialogStep1 {
     ),
     private readonly _startInput = _form.getByLabel('Von'),
     private readonly _endInput = _form.getByLabel('Bis'),
-    private readonly _nextButton = _form.getByTestId(
-      'create-camp-next-step'
-    )
+    private readonly _nextButton = _form.getByTestId('create-camp-next-step')
   ) {}
 
   @boxedStep
