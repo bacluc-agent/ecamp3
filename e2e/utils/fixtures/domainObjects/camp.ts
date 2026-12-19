@@ -8,8 +8,10 @@ import {
   CreateCampDialogStep2,
 } from '@/utils/fixtures/pageObjects/createCamp/createCampDialogStep2'
 import { CampListPage } from '@/utils/fixtures/pageObjects/campListPage'
+import { PeriodList } from '@/utils/fixtures/pageObjects/camp/admin/periodList'
+import { CampProgram } from '@/utils/fixtures/pageObjects/camp/program'
 
-type CampPrototype = 'empty' | string
+type CampPrototype = 'Keine Vorlage' | 'J+S Lager ab 2027' | string
 
 export type CampFixtureType = {
   campRegistry: CampRegistry
@@ -139,13 +141,21 @@ export class Camp {
     return new CampActivitySettings(this._page, this._campId)
   }
 
+  get periodList() {
+    return new PeriodList(this._page, this._campId)
+  }
+
+  program(periodDescription: string) {
+    return new CampProgram(this._page, this._campId, periodDescription)
+  }
+
   @boxedStep
   async delete() {
     const campInfo = this._campInfo
     await campInfo.goto()
-    const dialog = await campInfo.openDeleteDialog()
-    await dialog.fillPrompt(this._campTitle)
-    await dialog.submit()
+    const deleteCampDialog = await campInfo.openDeleteDialog()
+    await deleteCampDialog.fillPrompt(this._campTitle)
+    await deleteCampDialog.confirmDeleteCamp()
 
     const campListPage = await new CampListPage(this._page).goto()
     await campListPage.expectCampNotListed(this._campTitle)

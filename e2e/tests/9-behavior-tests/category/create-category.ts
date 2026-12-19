@@ -22,9 +22,7 @@ test.describe('category on new camp', () => {
     await dialog.fillForm('TC', categoryName)
     await dialog.submit()
 
-    await expect(page.getByText(categoryName).first()).toBeVisible({
-      timeout: 15000,
-    })
+    await campActivitySettings.expectCategoryVisible(categoryName)
 
     await campActivitySettings.goTo()
     await campActivitySettings.expectCategoryVisible(categoryName)
