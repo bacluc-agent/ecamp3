@@ -14,7 +14,7 @@ test('without prototype', { tag: '@mature' }, async ({ createCamp }) => {
 
   await campInfo.goto()
 
-  await expect(camp.campInfo.titleField).toHaveValue(camp.campTitle)
+  await expect(camp.campInfo.campTitleField).toHaveValue(camp.campTitle)
 })
 
 test(
@@ -23,7 +23,7 @@ test(
   async ({ loginPage, runId }) => {
     const title = `camp ${runId}`
 
-    await loginPage.open()
+    await loginPage.goto()
     const campListPage = await loginPage.loginToCampList(bipiUser)
 
     await expect(campListPage.campTitle('GRGR')).toBeVisible()
@@ -31,14 +31,14 @@ test(
     const createCampDialogStep1 = await campListPage.openCreateCampDialog()
     await createCampDialogStep1.fillForm(tomorrow, in2Days, title)
 
-    const createCampDialogStep2 = await createCampDialogStep1.next()
+    const createCampDialogStep2 = await createCampDialogStep1.goToNextStep()
     await createCampDialogStep2.selectPrototype('Keine Vorlage')
 
     await expect(createCampDialogStep2.noPrototypeAlert).toBeVisible()
 
-    const { campInfo } = await createCampDialogStep2.submit()
+    const { campInfo } = await createCampDialogStep2.createCamp()
 
-    await expect(campInfo.heading).toBeVisible()
-    await expect(campInfo.titleField).toHaveValue(title)
+    await expect(campInfo.campInfoHeading).toBeVisible()
+    await expect(campInfo.campTitleField).toHaveValue(title)
   }
 )

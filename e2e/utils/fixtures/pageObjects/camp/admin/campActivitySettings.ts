@@ -14,7 +14,7 @@ export class CampActivitySettings {
   ) {}
 
   @boxedStep
-  async goTo() {
+  async goto() {
     await this._page.goto(`/camps/${this._campId}${CampActivitySettings.ROUTE}`)
     await this.loaded()
     return this
@@ -29,9 +29,9 @@ export class CampActivitySettings {
   @boxedStep
   async openCreateCategoryDialog() {
     await this._createCategoryButton.click()
-    const dialog = new DialogCategoryCreate(this._page)
-    await dialog.loaded()
-    return dialog
+    const createCategoryDialog = new DialogCategoryCreate(this._page)
+    await createCategoryDialog.loaded()
+    return createCategoryDialog
   }
 
   @boxedStep

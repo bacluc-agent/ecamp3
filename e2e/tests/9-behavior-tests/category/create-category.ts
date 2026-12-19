@@ -1,4 +1,3 @@
-import { expect } from '@playwright/test'
 import { test } from '@/utils/etest'
 import { Camp } from '@/utils/fixtures/domainObjects/camp'
 
@@ -17,16 +16,14 @@ test.describe('category on new camp', () => {
     const categoryName = `Test Category ${runId}`
 
     const campActivitySettings = camp.campActivitySettings
-    const campCategories = await campActivitySettings.goTo()
-    const dialog = await campCategories.openCreateCategoryDialog()
-    await dialog.fillForm('TC', categoryName)
-    await dialog.submit()
+    const campCategories = await campActivitySettings.goto()
+    const createCategoryDialog = await campCategories.openCreateCategoryDialog()
+    await createCategoryDialog.fillCategoryForm('TC', categoryName)
+    await createCategoryDialog.createCategory()
 
-    await expect(page.getByText(categoryName).first()).toBeVisible({
-      timeout: 15000,
-    })
+    await campActivitySettings.expectCategoryVisible(categoryName)
 
-    await campActivitySettings.goTo()
+    await campActivitySettings.goto()
     await campActivitySettings.expectCategoryVisible(categoryName)
 
     await page.reload()
