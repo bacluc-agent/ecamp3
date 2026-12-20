@@ -170,6 +170,7 @@
     "@sentry/cli": false,
     "core-js": false,
     "esbuild": false,
+    "fsevents": false,
     "vue-demi": false
   }
 }
