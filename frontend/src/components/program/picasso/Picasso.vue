@@ -243,6 +243,7 @@ export default {
       dragAndDropMove.nativeMouseLeave()
       dragAndDropResize.nativeMouseLeave()
       dragAndDropNew.nativeMouseLeave()
+      dragAndDropReminder.nativeMouseLeave()
     }
 
     // merge v-calendar listeners
