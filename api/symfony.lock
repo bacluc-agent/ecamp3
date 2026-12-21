@@ -600,9 +600,6 @@
     "symfony/http-kernel": {
         "version": "v5.2.6"
     },
-    "symfony/intl": {
-        "version": "v5.2.7"
-    },
     "symfony/mailer": {
         "version": "4.3",
         "recipe": {
