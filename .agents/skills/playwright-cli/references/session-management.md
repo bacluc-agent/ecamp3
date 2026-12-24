@@ -1,8 +1,8 @@
 # Browser session management
 
-The ecamp3 CLI daemon runs in the persistent `playwright-cli` Docker service.
-Prefix commands with `docker compose exec playwright-cli` and use a named
-session when work may run in parallel:
+The ecamp3 CLI daemon runs in the persistent `playwright-cli` Docker service
+from the `playwright-cli` Compose profile. Prefix commands with `docker compose
+exec playwright-cli` and use a named session when work may run in parallel:
 
 ```bash
 docker compose exec playwright-cli playwright-cli -s=auth open http://localhost:3000

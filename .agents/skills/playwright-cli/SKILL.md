@@ -6,8 +6,9 @@ allowed-tools: Bash(docker compose exec playwright-cli playwright-cli:*) Bash(do
 
 # Browser automation with Playwright CLI
 
-This repository provides the `playwright-cli` Docker service. Start the services
-before using it:
+The `playwright-cli` Docker service is defined in
+`docker-compose.override.yml` under the `playwright-cli` profile. Start the
+base services and that profile before using it:
 
 ```bash
 docker compose up -d
