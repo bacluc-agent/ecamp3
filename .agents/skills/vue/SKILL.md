@@ -54,7 +54,7 @@ const doubled = computed(() => (props.count ?? 0) * 2)
 - Use `withDefaults` for defaults on Vue versions before 3.5; use reactive props destructure only when the project's Vue version and local conventions support it.
 - Use `defineModel` for component `v-model` bindings when supported by the project's Vue version.
 - Use `defineExpose`, `defineOptions`, and `defineSlots` for their respective explicit component APIs.
-- Use `vNameOfDirective` naming for local custom directives.
+- Use `vFocus` naming for local custom directives.
 - Use top-level `await` only when the component is intentionally async and its suspense behavior is handled.
 
 ## Reactivity, lifecycle, and composables
