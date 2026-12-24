@@ -5,6 +5,10 @@ import {
   LoginPageFixtureType,
 } from '@/utils/fixtures/pageObjects/loginPage'
 import {
+  registerDonePageFixture,
+  RegisterDonePageFixtureType,
+} from '@/utils/fixtures/pageObjects/registerDonePage'
+import {
   camplistPageFixture,
   CampListPageFixtureType,
 } from '@/utils/fixtures/pageObjects/campListPage'
@@ -21,6 +25,7 @@ import {
 const fixtureObject = {
   ...runIdFixture,
   ...loginPageFixture,
+  ...registerDonePageFixture,
   ...camplistPageFixture,
   ...profilePageFixture,
   ...campFixture,
@@ -29,6 +34,7 @@ const fixtureObject = {
 
 export const test = base.extend<
   LoginPageFixtureType &
+    RegisterDonePageFixtureType &
     CampListPageFixtureType &
     ProfilePageFixtureType &
     RunIdFixtureType &
