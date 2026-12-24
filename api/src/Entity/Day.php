@@ -96,7 +96,7 @@ class Day extends BaseEntity implements BelongsToCampInterface, CanGenerateTagsI
         uriTemplate: DayResponsible::DAY_SUBRESOURCE_URI_TEMPLATE
     )]
     #[Groups(['read'])]
-    #[ORM\OneToMany(targetEntity: DayResponsible::class, mappedBy: 'day', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: DayResponsible::class, mappedBy: 'day', cascade: ['remove'], orphanRemoval: true)]
     #[ORM\OrderBy(['createTime' => \SortDirection::Ascending])]
     public Collection $dayResponsibles;
 
@@ -106,7 +106,7 @@ class Day extends BaseEntity implements BelongsToCampInterface, CanGenerateTagsI
     #[ApiProperty(example: '/periods/1a2b3c4d')]
     #[Groups(['read'])]
     #[ORM\ManyToOne(targetEntity: Period::class, inversedBy: 'days')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'cascade')]
+    #[ORM\JoinColumn(nullable: false)]
     public ?Period $period = null;
 
     /**

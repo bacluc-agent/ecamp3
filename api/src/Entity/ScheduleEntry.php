@@ -114,7 +114,7 @@ class ScheduleEntry extends BaseEntity implements BelongsToCampInterface, CanGen
     #[ApiProperty(example: '/periods/1a2b3c4d')]
     #[Groups(['read', 'write'])]
     #[ORM\ManyToOne(targetEntity: Period::class, fetch: 'EAGER', inversedBy: 'scheduleEntries')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'cascade')]
+    #[ORM\JoinColumn(nullable: false)]
     public ?Period $period = null;
 
     /**

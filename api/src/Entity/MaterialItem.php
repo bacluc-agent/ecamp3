@@ -132,7 +132,7 @@ class MaterialItem extends BaseEntity implements BelongsToCampInterface, CopyFro
     #[ApiProperty(example: '/periods/1a2b3c4d')]
     #[Groups(['read', 'write'])]
     #[ORM\ManyToOne(targetEntity: Period::class, inversedBy: 'materialItems')]
-    #[ORM\JoinColumn(nullable: true, onDelete: 'cascade')]
+    #[ORM\JoinColumn(nullable: true)]
     public ?Period $period = null;
 
     /**

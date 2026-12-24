@@ -77,7 +77,7 @@ class DayResponsible extends BaseEntity implements BelongsToCampInterface {
     #[ApiProperty(example: '/days/1a2b3c4d')]
     #[Groups(['read', 'write'])]
     #[ORM\ManyToOne(targetEntity: Day::class, inversedBy: 'dayResponsibles')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'cascade')]
+    #[ORM\JoinColumn(nullable: false)]
     public ?Day $day = null;
 
     /**
