@@ -35,7 +35,11 @@ export class CampProgram {
   async goto() {
     await this._page.goto(`/camps/${this._campId}/program`)
     await this._periodSwitcher.open()
-    await this._periodSwitcher.select(this._periodDescription)
+    const period = this._periodSwitcherSelectOptionsPanel.getByRole('link', {
+      name: this._periodDescription,
+    })
+    await expect(period).toBeVisible()
+    await period.click()
     await expect(this._createActivityButton).toBeVisible()
     return this
   }
