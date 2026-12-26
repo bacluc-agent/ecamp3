@@ -1,0 +1,58 @@
+name: Deploy existing images
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: 'Target environment'
+        type: choice
+        required: true
+        options:
+          - dev
+          - feature-branch
+          - staging
+          - prod
+      ref:
+        description: 'Branch, tag, or commit SHA whose images are already pushed; passed as the deployment SHA/image tag'
+        type: string
+        required: true
+      action:
+        description: 'Choose action'
+        type: choice
+        required: true
+        default: deploy
+        options:
+          - diff
+          - deploy
+      pr_number:
+        description: 'Required when env is feature-branch; used for PR name/comments'
+        type: string
+        required: false
+
+jobs:
+  validate-inputs:
+    name: Validate inputs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require pr_number for feature-branch deployments
+        env:
+          TARGET_ENV: ${{ inputs.env }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: |
+          if [ "$TARGET_ENV" = "feature-branch" ] && [ -z "$PR_NUMBER" ]; then
+            echo "::error::pr_number is required when env is feature-branch"
+            exit 1
+          fi
+
+  upgrade-or-install-deployment:
+    name: Upgrade or install deployment
+    needs: validate-inputs
+    uses: ./.github/workflows/reusable-ecamp3-deployment.yml
+    with:
+      env: ${{ inputs.env }}
+      sha: ${{ inputs.ref }}
+      action: ${{ inputs.action }}
+      name: ${{ inputs.env == 'feature-branch' && format('pr{0}', inputs.pr_number) || inputs.env }}
+      pr-number: ${{ inputs.pr_number }}
+      dropDBOnUninstall: ${{ inputs.env == 'feature-branch' }}
+    secrets: inherit
