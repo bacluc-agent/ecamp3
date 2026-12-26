@@ -40,6 +40,11 @@ docker compose run --rm prettier npm run lint:check
 docker compose run --rm prettier npm run lint
 ```
 
+### Period data and PATCH responses
+
+- Do not assume that a PATCH response embeds related or updated data; re-read the affected resource from the API.
+- Changing a period's length can change the `dayNumber` and `scheduleEntryNumber` of schedule entries in a later period. After a period-length change, reload the days and schedule entries of every period in the camp, not only those of the edited period.
+
 ### Code comments and documentation
 
 Comments in code mostly age poorly. Please use the following framework to decide how to document changes:
