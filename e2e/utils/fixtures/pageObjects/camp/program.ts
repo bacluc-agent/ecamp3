@@ -8,7 +8,7 @@ export class CampProgram {
     private readonly _campId: string,
     private readonly _periodDescription: string,
     _periodSwitcherButton = _page.locator('.ec-period-switcher__button'),
-    _periodSwitcherSelectOptionsPanel = _page.locator(
+    private readonly _periodSwitcherSelectOptionsPanel = _page.locator(
       '.v-overlay--active:not(.v-dialog)'
     ),
     private readonly _periodSwitcher = new ESelect(
