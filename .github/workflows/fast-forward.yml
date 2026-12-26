@@ -98,7 +98,7 @@ jobs:
         with:
           github-token: ${{ secrets.FAST_FORWARD_TOKEN }}
           script: |
-            const pullRequest = ${{ steps.current_pr.outputs.result }}.data;
+            const pullRequest = JSON.parse(process.env.PULL_REQUEST_JSON).data;
             const successMessage = 'Success! Fast forwarded ***target_base*** to ***source_head***! ```git checkout target_base && git merge source_head --ff-only``` '
               .replaceAll('source_head', pullRequest.head.ref)
               .replaceAll('target_base', pullRequest.base.ref);
@@ -109,3 +109,5 @@ jobs:
               issue_number: context.issue.number,
               body: successMessage,
             });
+        env:
+          PULL_REQUEST_JSON: ${{ format('{0}', steps.current_pr.outputs.result) }}
