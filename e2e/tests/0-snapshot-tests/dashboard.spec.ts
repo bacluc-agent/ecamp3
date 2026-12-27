@@ -8,5 +8,6 @@ test('renders dashboard page', async ({ loginPage, page }) => {
 
   const content = page.locator('.ec-content-card__content')
   await expect(content).toBeVisible()
+  await expect(content.locator('.v-skeleton-loader')).toHaveCount(0)
   await expect(content).toHaveScreenshot()
 })
