@@ -36,9 +36,9 @@ export class CampProgram {
     await this._page.goto(`/camps/${this._campId}/program`)
     await this._periodSwitcher.open()
     const period = this._periodSwitcherSelectOptionsPanel.locator('.v-list-item').filter({
-      has: this._periodSwitcherSelectOptionsPanel
-        .locator('.v-list-item-title')
-        .getByText(this._periodDescription, { exact: true }),
+      has: this._page.locator('.v-list-item-title').getByText(this._periodDescription, {
+        exact: true,
+      }),
     })
     await expect(period).toHaveCount(1)
     await expect(period).toBeVisible()
