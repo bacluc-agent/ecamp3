@@ -49,6 +49,7 @@ export class CampProgram {
     await this._page.goto(`/camps/${this._campId}/program`)
     await expect(this._page.locator('.e-picasso')).toBeVisible()
     await expect(this.content).toBeVisible()
+    await expect(this.content.locator('.v-skeleton-loader')).toHaveCount(0)
     return this
   }
 
