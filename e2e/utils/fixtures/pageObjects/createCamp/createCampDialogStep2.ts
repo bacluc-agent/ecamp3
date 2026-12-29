@@ -140,6 +140,12 @@ export class CreateCampDialogStep2 {
     return { campPrototype, campInfo }
   }
 
+  get locator(): Locator {
+    return this._page
+      .locator('form')
+      .filter({ has: this._page.locator('div.v-input[data-testid="prototype-select"]') })
+  }
+
   get noPrototypeAlert(): Locator {
     return this._noPrototypeAlert
   }
