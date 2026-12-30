@@ -154,9 +154,9 @@ class UpdateCampTest extends ECampApiTestCase {
         $this->assertResponseStatusCodeSame(200);
         $responseArray = $response->toArray();
         $this->assertArrayNotHasKey('violations', $responseArray);
-        $responsePeriodIds = array_column($responseArray['_embedded']['periods'], 'id');
-        $this->assertContains($period1->getId(), $responsePeriodIds);
-        $this->assertContains($period2->getId(), $responsePeriodIds);
+        $responsePeriodIris = array_map(fn ($period) => $period['_links']['self']['href'], $responseArray['_embedded']['periods']);
+        $this->assertContains($this->getIriFor('period1'), $responsePeriodIris);
+        $this->assertContains($this->getIriFor('period2'), $responsePeriodIris);
         $updatedCamp = $this->getEntityManager()->getRepository(Camp::class)->find($camp->getId());
         $periodIds = $updatedCamp->periods->map(fn ($period) => $period->getId())->toArray();
         $this->assertContains($period1->getId(), $periodIds);

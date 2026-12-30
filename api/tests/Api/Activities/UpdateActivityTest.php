@@ -197,10 +197,10 @@ class UpdateActivityTest extends ECampApiTestCase {
         $this->assertResponseStatusCodeSame(200);
         $responseArray = $response->toArray();
         $this->assertArrayNotHasKey('violations', $responseArray);
-        $responseScheduleEntryIds = array_column($responseArray['_embedded']['scheduleEntries'], 'id');
-        $this->assertContains($scheduleEntry1->getId(), $responseScheduleEntryIds);
-        $this->assertContains($scheduleEntry2->getId(), $responseScheduleEntryIds);
-        $this->assertContains($scheduleEntry3->getId(), $responseScheduleEntryIds);
+        $responseScheduleEntryIris = array_map(fn ($scheduleEntry) => $scheduleEntry['_links']['self']['href'], $responseArray['_embedded']['scheduleEntries']);
+        $this->assertContains($this->getIriFor('scheduleEntry1'), $responseScheduleEntryIris);
+        $this->assertContains($this->getIriFor('scheduleEntry2'), $responseScheduleEntryIris);
+        $this->assertContains($this->getIriFor('scheduleEntry3'), $responseScheduleEntryIris);
         $updatedActivity = $this->getEntityManager()->getRepository(Activity::class)->find($activity->getId());
         $scheduleEntryIds = $updatedActivity->scheduleEntries->map(fn ($scheduleEntry) => $scheduleEntry->getId())->toArray();
         $this->assertContains($scheduleEntry1->getId(), $scheduleEntryIds);
