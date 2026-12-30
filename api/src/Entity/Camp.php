@@ -145,7 +145,7 @@ class Camp extends BaseEntity implements BelongsToCampInterface, CopyFromPrototy
         writableLink: true,
         example: [['description' => 'Hauptlager', 'start' => '2022-01-01', 'end' => '2022-01-08']]
     )]
-    #[Groups(['read', 'create'])]
+    #[Groups(['read', 'create', 'update'])]
     #[ORM\OneToMany(targetEntity: Period::class, mappedBy: 'camp', cascade: ['persist'], orphanRemoval: true)]
     #[ORM\OrderBy(['start' => \SortDirection::Ascending])]
     public Collection $periods;

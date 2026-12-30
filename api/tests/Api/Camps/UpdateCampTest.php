@@ -135,16 +135,30 @@ class UpdateCampTest extends ECampApiTestCase {
         ]);
     }
 
-    public function testPatchCampDisallowsEditingPeriods() {
+    public function testPatchCampUpdatesPeriods() {
         $camp = static::getFixture('camp1');
-        static::createClientWithCredentials()->request('PATCH', '/camps/'.$camp->getId(), ['json' => [
-            'periods' => [],
+        $period1 = static::getFixture('period1');
+        $period2 = static::getFixture('period2');
+        $response = static::createClientWithCredentials()->request('PATCH', '/camps/'.$camp->getId(), ['json' => [
+            'periods' => [
+                $this->getIriFor('period1'),
+                $this->getIriFor('period2'),
+                [
+                    'description' => 'Added period',
+                    'start' => '2023-05-04',
+                    'end' => '2023-05-06',
+                ],
+            ],
         ], 'headers' => ['Content-Type' => 'application/merge-patch+json']]);
 
-        $this->assertResponseStatusCodeSame(400);
-        $this->assertJsonContains([
-            'detail' => 'Extra attributes are not allowed ("periods" is unknown).',
-        ]);
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertArrayNotHasKey('violations', $response->toArray());
+        $updatedCamp = $this->getEntityManager()->getRepository(Camp::class)->find($camp->getId());
+        $periodIds = $updatedCamp->periods->map(fn ($period) => $period->getId())->toArray();
+        $this->assertContains($period1->getId(), $periodIds);
+        $this->assertContains($period2->getId(), $periodIds);
+        $this->assertCount(3, $updatedCamp->periods);
+        $this->assertSame('Added period', $updatedCamp->periods[2]->description);
     }
 
     public function testPatchCampDisallowsSettingIsPrototype() {

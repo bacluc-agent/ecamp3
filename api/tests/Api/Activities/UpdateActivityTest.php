@@ -2,6 +2,7 @@
 
 namespace App\Tests\Api\Activities;
 
+use App\Entity\Activity;
 use App\Tests\Api\ECampApiTestCase;
 
 /**
@@ -173,6 +174,35 @@ class UpdateActivityTest extends ECampApiTestCase {
             'title' => 'Hello World',
             'location' => 'Stoos',
         ]);
+    }
+
+    public function testPatchActivityUpdatesScheduleEntries() {
+        $activity = static::getFixture('activity1');
+        $scheduleEntry1 = static::getFixture('scheduleEntry1');
+        $scheduleEntry2 = static::getFixture('scheduleEntry2');
+        $scheduleEntry3 = static::getFixture('scheduleEntry3');
+        $response = static::createClientWithCredentials()->request('PATCH', '/activities/'.$activity->getId(), ['json' => [
+            'scheduleEntries' => [
+                $this->getIriFor('scheduleEntry1'),
+                $this->getIriFor('scheduleEntry2'),
+                $this->getIriFor('scheduleEntry3'),
+                [
+                    'period' => $this->getIriFor('period1'),
+                    'start' => '2023-05-02T15:00:00+00:00',
+                    'end' => '2023-05-02T16:00:00+00:00',
+                ],
+            ],
+        ], 'headers' => ['Content-Type' => 'application/merge-patch+json']]);
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertArrayNotHasKey('violations', $response->toArray());
+        $updatedActivity = $this->getEntityManager()->getRepository(Activity::class)->find($activity->getId());
+        $scheduleEntryIds = $updatedActivity->scheduleEntries->map(fn ($scheduleEntry) => $scheduleEntry->getId())->toArray();
+        $this->assertContains($scheduleEntry1->getId(), $scheduleEntryIds);
+        $this->assertContains($scheduleEntry2->getId(), $scheduleEntryIds);
+        $this->assertContains($scheduleEntry3->getId(), $scheduleEntryIds);
+        $this->assertCount(4, $updatedActivity->scheduleEntries);
+        $this->assertSame($updatedActivity, $updatedActivity->scheduleEntries[3]->activity);
     }
 
     public function testPatchActivityValidatesCategoryFromSameCamp() {

@@ -658,6 +658,45 @@ components:
           maxLength: 32
           type: string
       type: object
+    Activity-write_update_validation.Default_update.jsonMergePatch:
+      description: 'A piece of programme that will be carried out once or multiple times in a camp.'
+      properties:
+        category:
+          $ref: '#/components/schemas/Category-write_update.jsonMergePatch'
+          description: |-
+            The category to which this activity belongs. The category determines color and numbering scheme
+            of the activity, and is used for marking similar activities. Must be in the same camp as the activity.
+          example: /categories/1a2b3c4d
+        location:
+          default: ''
+          description: "The physical location where this activity's programme will be carried out."
+          example: Spielwiese
+          maxLength: 64
+          type: string
+        progressLabel:
+          anyOf:
+            -
+              $ref: '#/components/schemas/ActivityProgressLabel-write_update_validation.Default_update.jsonMergePatch'
+            -
+              type: 'null'
+          description: 'The current assigned ProgressLabel.'
+          example: /progress_labels/1a2b3c4d
+        scheduleEntries:
+          description: "The list of points in time when this activity's programme will be carried out."
+          example:
+            -
+              end: '2023-05-01T16:00:00+00:00'
+              period: /periods/1a2b3c4a
+              start: '2023-05-01T15:00:00+00:00'
+          items:
+            $ref: '#/components/schemas/ScheduleEntry-write_update.jsonMergePatch'
+          type: array
+        title:
+          description: 'The title of this activity that is shown in the picasso.'
+          example: Sportolympiade
+          maxLength: 32
+          type: string
+      type: object
     Activity-write_validation.Default_update.jsonMergePatch:
       description: 'A piece of programme that will be carried out once or multiple times in a camp.'
       properties:
@@ -1684,6 +1723,20 @@ components:
           $ref: '#/components/schemas/Camp-write_create.jsonMergePatch'
           description: 'The camp to which this label belongs.'
           example: /camps/1a2b3c4d
+        position:
+          default: -1
+          example: 0
+          type: integer
+        title:
+          example: Planned
+          maxLength: 32
+          type: string
+      type: object
+    ActivityProgressLabel-write_update_validation.Default_update.jsonMergePatch:
+      description: |-
+        Progress labels in a camp.
+        To each activity one label can be assigned.
+      properties:
         position:
           default: -1
           example: 0
@@ -3922,6 +3975,20 @@ components:
           type:
             - 'null'
             - string
+        periods:
+          description: |-
+            The time periods of the camp, there must be at least one. Periods in a camp may not
+            overlap. When creating a camp, the initial periods may be specified as nested payload,
+            but updating, adding or removing periods later should be done through the period
+            endpoints.
+          example:
+            -
+              description: Hauptlager
+              end: '2022-01-08'
+              start: '2022-01-01'
+          items:
+            $ref: '#/components/schemas/Period-write_update.jsonMergePatch'
+          type: array
         printYSLogoOnPicasso:
           default: false
           description: |-
@@ -17182,6 +17249,40 @@ components:
           format: date
           type: string
       type: object
+    Period-write_update.jsonMergePatch:
+      description: |-
+        A time period in which the programme of a camp will take place. There may be multiple
+        periods in a camp, but they may not overlap. A period is made up of one or more full days.
+      properties:
+        description:
+          description: 'A free text name for the period. Useful to distinguish multiple periods in the same camp.'
+          example: Hauptlager
+          maxLength: 32
+          type:
+            - 'null'
+            - string
+        end:
+          description: |-
+            The (inclusive) day at the end of which the period ends, as an ISO date string. Should
+            not be before "start".
+          example: '2022-01-08'
+          format: date
+          type: string
+        moveScheduleEntries:
+          default: true
+          description: |-
+            If the start date of the period is changing, moveScheduleEntries defines what happens
+            with the schedule entries in the period. true: The schedule entries will be moved
+            together with the period (startOffset stays the same). false: The start date of each
+            schedule entry remains the same (startOffset changes).
+          example: true
+          type: boolean
+        start:
+          description: 'The day on which the period starts, as an ISO date string. Should not be after "end".'
+          example: '2022-01-01'
+          format: date
+          type: string
+      type: object
     Period.html-create_write:
       description: |-
         A time period in which the programme of a camp will take place. There may be multiple
@@ -20331,6 +20432,67 @@ components:
             - number
         period:
           $ref: '#/components/schemas/Period-write_create.jsonMergePatch'
+          description: 'The time period which this schedule entry is part of. Must belong to the same camp as the activity.'
+          example: /periods/1a2b3c4d
+        start:
+          description: 'Start date and time of the schedule entry.'
+          example: '2022-01-02T00:00:00+00:00'
+          format: date-time
+          type: string
+        width:
+          default: 1
+          description: |-
+            When rendering a period in a calendar view: Specifies how wide the rendered calendar event should
+            be, as a fractional amount of the width of the whole day. This is useful to arrange multiple
+            overlapping schedule entries such that all of them are visible. Should be a decimal number
+            between 0 and 1, and left+width should not exceed 1, but the API currently does not enforce this.
+          example: 0.4
+          type:
+            - 'null'
+            - number
+        ysPhysicalActivityDurationMinutes:
+          description: |-
+            The J+S physical activity duration ("Bewegungszeit") in minutes during this schedule entry. Null
+            if not specified. Each schedule entry of an activity has its own value, because e.g. a repeated
+            activity or an activity split into multiple schedule entries may contain different amounts of
+            physical activity.
+          enum:
+            - 105
+            - 120
+            - 30
+            - 45
+            - 60
+            - 75
+            - 90
+          example: 60
+          type:
+            - integer
+            - 'null'
+      type: object
+    ScheduleEntry-write_update.jsonMergePatch:
+      description: |-
+        A calendar event in a period of the camp, at which some activity will take place. The start time
+        is specified as an offset in minutes from the period's start time.
+      properties:
+        end:
+          description: 'End date and time of the schedule entry.'
+          example: '2022-01-02T01:30:00+00:00'
+          format: date-time
+          type: string
+        left:
+          default: 0
+          description: |-
+            When rendering a period in a calendar view: Specifies how far offset the rendered calendar event
+            should be from the left border of the day column, as a fractional amount of the width of the whole
+            day. This is useful to arrange multiple overlapping schedule entries such that all of them are
+            visible. Should be a decimal number between 0 and 1, and left+width should not exceed 1, but the
+            API currently does not enforce this.
+          example: 0.6
+          type:
+            - 'null'
+            - number
+        period:
+          $ref: '#/components/schemas/Period-write_update.jsonMergePatch'
           description: 'The time period which this schedule entry is part of. Must belong to the same camp as the activity.'
           example: /periods/1a2b3c4d
         start:
@@ -23789,7 +23951,7 @@ paths:
         content:
           application/merge-patch+json:
             schema:
-              $ref: '#/components/schemas/Activity-write_validation.Default_update.jsonMergePatch'
+              $ref: '#/components/schemas/Activity-write_update_validation.Default_update.jsonMergePatch'
         description: 'The updated Activity resource'
         required: true
       responses:
