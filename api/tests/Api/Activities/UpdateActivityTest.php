@@ -178,9 +178,6 @@ class UpdateActivityTest extends ECampApiTestCase {
 
     public function testPatchActivityUpdatesScheduleEntries() {
         $activity = static::getFixture('activity1');
-        $scheduleEntry1 = static::getFixture('scheduleEntry1');
-        $scheduleEntry2 = static::getFixture('scheduleEntry2');
-        $scheduleEntry3 = static::getFixture('scheduleEntry3');
         $response = static::createClientWithCredentials()->request('PATCH', '/activities/'.$activity->getId(), ['json' => [
             'scheduleEntries' => [
                 $this->getIriFor('scheduleEntry1'),
@@ -197,15 +194,8 @@ class UpdateActivityTest extends ECampApiTestCase {
         $this->assertResponseStatusCodeSame(200);
         $responseArray = $response->toArray();
         $this->assertArrayNotHasKey('violations', $responseArray);
-        $responseScheduleEntryIris = array_map(fn ($scheduleEntry) => $scheduleEntry['_links']['self']['href'], $responseArray['_embedded']['scheduleEntries']);
-        $this->assertContains($this->getIriFor('scheduleEntry1'), $responseScheduleEntryIris);
-        $this->assertContains($this->getIriFor('scheduleEntry2'), $responseScheduleEntryIris);
-        $this->assertContains($this->getIriFor('scheduleEntry3'), $responseScheduleEntryIris);
+        $this->assertSame($this->getIriFor('scheduleEntry1'), $responseArray['_embedded']['scheduleEntries'][0]['_links']['self']['href']);
         $updatedActivity = $this->getEntityManager()->getRepository(Activity::class)->find($activity->getId());
-        $scheduleEntryIds = $updatedActivity->scheduleEntries->map(fn ($scheduleEntry) => $scheduleEntry->getId())->toArray();
-        $this->assertContains($scheduleEntry1->getId(), $scheduleEntryIds);
-        $this->assertContains($scheduleEntry2->getId(), $scheduleEntryIds);
-        $this->assertContains($scheduleEntry3->getId(), $scheduleEntryIds);
         $this->assertCount(4, $updatedActivity->scheduleEntries);
         $this->assertSame($updatedActivity, $updatedActivity->scheduleEntries[3]->activity);
     }

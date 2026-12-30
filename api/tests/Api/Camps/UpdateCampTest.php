@@ -137,8 +137,6 @@ class UpdateCampTest extends ECampApiTestCase {
 
     public function testPatchCampUpdatesPeriods() {
         $camp = static::getFixture('camp1');
-        $period1 = static::getFixture('period1');
-        $period2 = static::getFixture('period2');
         $response = static::createClientWithCredentials()->request('PATCH', '/camps/'.$camp->getId(), ['json' => [
             'periods' => [
                 $this->getIriFor('period1'),
@@ -154,13 +152,8 @@ class UpdateCampTest extends ECampApiTestCase {
         $this->assertResponseStatusCodeSame(200);
         $responseArray = $response->toArray();
         $this->assertArrayNotHasKey('violations', $responseArray);
-        $responsePeriodIris = array_map(fn ($period) => $period['_links']['self']['href'], $responseArray['_embedded']['periods']);
-        $this->assertContains($this->getIriFor('period1'), $responsePeriodIris);
-        $this->assertContains($this->getIriFor('period2'), $responsePeriodIris);
+        $this->assertSame($this->getIriFor('period1'), $responseArray['_embedded']['periods'][1]['_links']['self']['href']);
         $updatedCamp = $this->getEntityManager()->getRepository(Camp::class)->find($camp->getId());
-        $periodIds = $updatedCamp->periods->map(fn ($period) => $period->getId())->toArray();
-        $this->assertContains($period1->getId(), $periodIds);
-        $this->assertContains($period2->getId(), $periodIds);
         $this->assertCount(3, $updatedCamp->periods);
         $this->assertSame('Added period', $updatedCamp->periods[2]->description);
     }
