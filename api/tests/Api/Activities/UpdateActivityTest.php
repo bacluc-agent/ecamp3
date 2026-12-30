@@ -195,7 +195,12 @@ class UpdateActivityTest extends ECampApiTestCase {
         ], 'headers' => ['Content-Type' => 'application/merge-patch+json']]);
 
         $this->assertResponseStatusCodeSame(200);
-        $this->assertArrayNotHasKey('violations', $response->toArray());
+        $responseArray = $response->toArray();
+        $this->assertArrayNotHasKey('violations', $responseArray);
+        $responseScheduleEntryIds = array_column($responseArray['_embedded']['scheduleEntries'], 'id');
+        $this->assertContains($scheduleEntry1->getId(), $responseScheduleEntryIds);
+        $this->assertContains($scheduleEntry2->getId(), $responseScheduleEntryIds);
+        $this->assertContains($scheduleEntry3->getId(), $responseScheduleEntryIds);
         $updatedActivity = $this->getEntityManager()->getRepository(Activity::class)->find($activity->getId());
         $scheduleEntryIds = $updatedActivity->scheduleEntries->map(fn ($scheduleEntry) => $scheduleEntry->getId())->toArray();
         $this->assertContains($scheduleEntry1->getId(), $scheduleEntryIds);

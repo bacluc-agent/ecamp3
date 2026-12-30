@@ -152,7 +152,11 @@ class UpdateCampTest extends ECampApiTestCase {
         ], 'headers' => ['Content-Type' => 'application/merge-patch+json']]);
 
         $this->assertResponseStatusCodeSame(200);
-        $this->assertArrayNotHasKey('violations', $response->toArray());
+        $responseArray = $response->toArray();
+        $this->assertArrayNotHasKey('violations', $responseArray);
+        $responsePeriodIds = array_column($responseArray['_embedded']['periods'], 'id');
+        $this->assertContains($period1->getId(), $responsePeriodIds);
+        $this->assertContains($period2->getId(), $responsePeriodIds);
         $updatedCamp = $this->getEntityManager()->getRepository(Camp::class)->find($camp->getId());
         $periodIds = $updatedCamp->periods->map(fn ($period) => $period->getId())->toArray();
         $this->assertContains($period1->getId(), $periodIds);
