@@ -219,6 +219,7 @@ const router = createRouter({
     },
     {
       path: '/camps/create',
+      alias: '/camps/new',
       name: 'camps/create',
       meta: { back: { name: 'camps' } },
       components: {
