@@ -1,13 +1,12 @@
 import { test } from '@/utils/etest'
 import { expect } from '@playwright/test'
 
-test('renders dashboard page', async ({ loginPage, page }) => {
+test('renders dashboard page', async ({ loginPage, dashboardPage, page }) => {
   await loginPage.open()
   await loginPage.loginToCampList()
-  await page.goto('/camps/3c79b99ab424/GRGR/dashboard')
+  await page.getByRole('link', { name: /^GRGR nach 2027(?:\s|$)/ }).click()
 
-  const content = page.locator('.ec-content-card__content')
-  await expect(content).toBeVisible()
-  await expect(content.locator('.v-skeleton-loader')).toHaveCount(0)
-  await expect(content).toHaveScreenshot()
+  await dashboardPage.loaded()
+  await expect(dashboardPage.content).toBeVisible()
+  await expect(dashboardPage.content).toHaveScreenshot()
 })
