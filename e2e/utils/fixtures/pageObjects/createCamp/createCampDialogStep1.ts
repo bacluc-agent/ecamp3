@@ -22,13 +22,6 @@ export class CreateCampDialogStep1 {
   }
 
   @boxedStep
-  async goto() {
-    await this._page.goto('/camps/new')
-    await expect(this._page).toHaveURL('/camps/new')
-    return this.loaded()
-  }
-
-  @boxedStep
   async loaded() {
     await expect(this._titleInput).toBeVisible()
     await expect(this._startInput).toBeVisible()
