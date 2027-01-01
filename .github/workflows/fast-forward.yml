@@ -71,7 +71,7 @@ jobs:
           TARGET_BRANCH: ${{ fromJSON(steps.current_pr.outputs.result).data.base.ref }}
         run: |
           if ! git fetch --no-tags origin "pull/${PR_NUMBER}/head" ||
-            ! git checkout -B "${TARGET_BRANCH}" "origin/${TARGET_BRANCH}" ||
+            ! git checkout "${TARGET_BRANCH}" ||
             ! git merge --ff-only FETCH_HEAD ||
             ! git push origin "HEAD:${TARGET_BRANCH}"; then
             echo "result=failure" >> "$GITHUB_OUTPUT"
