@@ -18,3 +18,5 @@ export const castorUser = 'castor@example.com'
 export const felicitySmoakUser = 'felicity@smoak.com'
 export const bruceWayneUser = 'bruce@wayne.com'
 export const adminUser = 'admin@example.com'
+
+export const mobileViewport = { width: 375, height: 667 }

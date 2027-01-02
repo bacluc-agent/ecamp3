@@ -1,6 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test'
 import { boxedStep } from '@/utils/decorators/boxedStep'
 import { CreateCampDialogStep1 } from '@/utils/fixtures/pageObjects/createCamp/createCampDialogStep1'
+import { InvitationListPage } from '@/utils/fixtures/pageObjects/invitationListPage'
 
 export type CampListPageFixtureType = {
   camplistPage: CampListPage
@@ -45,6 +46,16 @@ export class CampListPage {
     const createCampDialogStep1 = new CreateCampDialogStep1(this._page)
     await createCampDialogStep1.loaded()
     return createCampDialogStep1
+  }
+
+  @boxedStep
+  async openInvitations() {
+    await this.loggedInUserButton('Bi-Pi').click()
+    const overlay = this._page.locator('.v-overlay--active')
+    await overlay.getByRole('link', { name: 'Einladungen' }).click()
+    const invitationListPage = new InvitationListPage(this._page)
+    await invitationListPage.loaded()
+    return invitationListPage
   }
 
   @boxedStep
