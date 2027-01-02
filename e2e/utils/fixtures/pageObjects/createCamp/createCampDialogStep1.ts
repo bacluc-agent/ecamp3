@@ -17,6 +17,10 @@ export class CreateCampDialogStep1 {
     private readonly _nextButton = _form.getByTestId('create-camp-next-step')
   ) {}
 
+  get locator() {
+    return this._page.locator('.v-stepper').filter({ has: this._titleInput })
+  }
+
   @boxedStep
   async loaded() {
     await expect(this._titleInput).toBeVisible()
