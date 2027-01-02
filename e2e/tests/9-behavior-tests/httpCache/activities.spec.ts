@@ -12,6 +12,7 @@ import collectionResponse from '@/test-data/httpCache/activities_collection.json
 import {
   getAuthContext,
   expectCacheHit,
+  expectCacheMiss,
   waitForCacheMiss,
   apiGet,
   purgeCache,
@@ -320,5 +321,71 @@ test.describe('cache test: /camps/{campId}/activities', { tag: '@mature' }, () =
     // ensure cache was invalidated
     await waitForCacheMiss(bipiApi, uri)
     await expectCacheHit(bipiApi, uri)
+  })
+})
+
+test.describe('cache test: filtered /camps/{campId}/activities', () => {
+  test.describe.configure({ mode: 'serial' })
+
+  test.beforeEach(purgeCache)
+
+  test('caches and invalidates filtered /camps/{campId}/activities', async () => {
+    const collectionIri = `/api/camps/${grgrCampId}/activities`
+    const inFilterUri = `${collectionIri}?camp=%2Fcamps%2F${grgrCampId}`
+    const excludedUri = `${collectionIri}?camp=%2Fcamps%2F${skilagerCampId}`
+
+    const api = await getAuthContext(bipiUser)
+
+    const res = await apiGet(api, inFilterUri)
+    expect(res.headers()['x-cache']).toBe('MISS')
+    expect(res.headers()['xkey']?.split(' ')).toContain(collectionIri)
+    await expectCacheHit(api, inFilterUri)
+
+    await apiGet(api, excludedUri)
+    await expectCacheHit(api, excludedUri)
+
+    await apiGet(api, collectionIri)
+    await expectCacheHit(api, collectionIri)
+
+    const postRes = await apiPost(api, '/api/activities', {
+      title: 'New_activity',
+      category: '/api/categories/1a869b162875',
+      scheduleEntries: [
+        {
+          period: '/periods/76be24bce434',
+          start: '2036-05-10T08:00:00+00:00',
+          end: '2036-05-10T09:00:00+00:00',
+        },
+      ],
+    })
+    expect(postRes.status()).toBe(201)
+    const body = await postRes.json()
+    const newActivityUri = body._links.self.href
+
+    try {
+      await waitForCacheMiss(api, collectionIri)
+      await waitForCacheMiss(api, inFilterUri)
+      await waitForCacheMiss(api, excludedUri)
+      await expectCacheHit(api, inFilterUri)
+    } finally {
+      await apiDelete(api, newActivityUri)
+    }
+
+    await waitForCacheMiss(api, inFilterUri)
+    await expectCacheHit(api, inFilterUri)
+  })
+
+  test('caches the same params in a different order as a separate entry', async () => {
+    const collectionIri = `/api/camps/${grgrCampId}/activities`
+    const uriA = `${collectionIri}?camp=%2Fcamps%2F${grgrCampId}&order[id]=asc`
+    const uriB = `${collectionIri}?order[id]=asc&camp=%2Fcamps%2F${grgrCampId}`
+
+    const api = await getAuthContext(bipiUser)
+
+    await apiGet(api, uriA)
+    await expectCacheHit(api, uriA)
+
+    await expectCacheMiss(api, uriB)
+    await expectCacheHit(api, uriB)
   })
 })

@@ -1,11 +1,13 @@
 import { test, expect } from '@playwright/test'
 import {
   bipiUser,
+  bruceWayneUser,
   castorUser,
+  grgrCampId,
   grgrPeriodId,
   harryMainPeriodId,
   harrySecondPeriodId,
-  bruceWayneUser,
+  skilagerCampId,
 } from '@/utils/constants'
 import {
   expectCacheHit,
@@ -150,5 +152,65 @@ test.describe('cache test: /periods/{periodId}/days', { tag: '@mature' }, () => 
     // ensure cache was invalidated
     await waitForCacheMiss(bipiApi, uri)
     await expectCacheHit(bipiApi, uri)
+  })
+})
+
+test.describe('cache test: filtered /periods/{periodId}/days', () => {
+  test.describe.configure({ mode: 'serial' })
+
+  test.beforeEach(purgeCache)
+
+  test('caches and invalidates filtered /periods/{periodId}/days', async () => {
+    const collectionIri = `/api/periods/${grgrPeriodId}/days`
+    const inFilterUri = `${collectionIri}?period=%2Fperiods%2F${grgrPeriodId}`
+    const excludedUri = `${collectionIri}?period.camp=%2Fcamps%2F${skilagerCampId}`
+    const periodUri = `/api/periods/${grgrPeriodId}`
+
+    const api = await getAuthContext(bipiUser)
+    const period = await (await apiGet(api, periodUri)).json()
+
+    const res = await apiGet(api, inFilterUri)
+    expect(res.headers()['x-cache']).toBe('MISS')
+    expect(res.headers()['xkey']?.split(' ')).toContain(collectionIri)
+    await expectCacheHit(api, inFilterUri)
+
+    await apiGet(api, excludedUri)
+    await expectCacheHit(api, excludedUri)
+
+    await apiGet(api, collectionIri)
+    await expectCacheHit(api, collectionIri)
+
+    try {
+      const patchRes = await apiPatch(api, periodUri, {
+        end: addDays(period.end, 1),
+      })
+      expect(patchRes.ok()).toBeTruthy()
+
+      await waitForCacheMiss(api, collectionIri)
+      await waitForCacheMiss(api, inFilterUri)
+      await waitForCacheMiss(api, excludedUri)
+      await expectCacheHit(api, inFilterUri)
+    } finally {
+      const restoreRes = await apiPatch(api, periodUri, { end: period.end })
+      expect(restoreRes.ok()).toBeTruthy()
+    }
+
+    await waitForCacheMiss(api, inFilterUri)
+    await expectCacheHit(api, inFilterUri)
+  })
+
+  test('caches query params by exact URL order', async () => {
+    const uriA = `/api/periods/${grgrPeriodId}/days?period=%2Fperiods%2F${grgrPeriodId}&period.camp=%2Fcamps%2F${grgrCampId}`
+    const uriB = `/api/periods/${grgrPeriodId}/days?period.camp=%2Fcamps%2F${grgrCampId}&period=%2Fperiods%2F${grgrPeriodId}`
+
+    const api = await getAuthContext(bipiUser)
+
+    const resA = await apiGet(api, uriA)
+    expect(resA.headers()['x-cache']).toBe('MISS')
+    await expectCacheHit(api, uriA)
+
+    const resB = await apiGet(api, uriB)
+    expect(resB.headers()['x-cache']).toBe('MISS')
+    await expectCacheHit(api, uriB)
   })
 })
