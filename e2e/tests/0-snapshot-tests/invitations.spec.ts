@@ -1,24 +1,23 @@
 import { expect } from '@playwright/test'
+import { mobileViewport } from '@/utils/constants'
 import { test } from '@/utils/etest'
 
-test('renders invitations page', async ({ loginPage, page }) => {
+test('renders invitations page', async ({ loginPage }) => {
   await loginPage.open()
-  await loginPage.loginToCampList()
-  await page.goto('/invitations')
-  await page.waitForURL('/invitations')
+  const campListPage = await loginPage.loginToCampList()
+  const invitationListPage = await campListPage.openInvitations()
 
-  await expect(page.locator('.ec-content-card__content')).toHaveScreenshot()
+  await expect(invitationListPage.content).toHaveScreenshot()
 })
 
 test.describe('mobile', () => {
-  test.use({ viewport: { width: 375, height: 667 } })
+  test.use({ viewport: mobileViewport })
 
-  test('renders invitations page', async ({ loginPage, page }) => {
+  test('renders invitations page', async ({ loginPage }) => {
     await loginPage.open()
-    await loginPage.loginToCampList()
-    await page.goto('/invitations')
-    await page.waitForURL('/invitations')
+    const campListPage = await loginPage.loginToCampList()
+    const invitationListPage = await campListPage.openInvitations()
 
-    await expect(page.locator('.ec-content-card__content')).toHaveScreenshot()
+    await expect(invitationListPage.content).toHaveScreenshot()
   })
 })
