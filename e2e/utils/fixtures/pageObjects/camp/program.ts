@@ -1,4 +1,4 @@
-import { expect, Page } from '@playwright/test'
+import { expect, Locator, Page } from '@playwright/test'
 import { boxedStep } from '@/utils/decorators/boxedStep'
 import { ESelect } from '@/utils/fixtures/components/eSelect'
 
@@ -27,6 +27,10 @@ export class CampProgram {
     )
   ) {}
 
+  get content(): Locator {
+    return this._page.locator('.ec-content-card__content')
+  }
+
   @boxedStep
   async goto() {
     await this._page.goto(`/camps/${this._campId}/program`)
@@ -34,6 +38,15 @@ export class CampProgram {
     await this._periodLink.click()
     await expect(this._periodSwitcherButton).toHaveText(this._periodDescription)
     await expect(this._createActivityButton).toBeVisible()
+    return this
+  }
+
+  @boxedStep
+  async gotoDefault() {
+    await this._page.goto(`/camps/${this._campId}/program`)
+    await expect(this._page.locator('.e-picasso')).toBeVisible()
+    await expect(this.content).toBeVisible()
+    await expect(this.content.locator('.v-skeleton-loader')).toHaveCount(0)
     return this
   }
 
