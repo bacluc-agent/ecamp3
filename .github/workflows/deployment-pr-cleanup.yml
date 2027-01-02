@@ -74,11 +74,56 @@ jobs:
           helm delete ecamp3-${{ matrix.deployment-name }}
 
       - name: Remove GitHub deployment
-        uses: bobheadxi/deployments@v1.5.0
+        uses: actions/github-script@v9
+        env:
+          ENVIRONMENT: ${{ matrix.deployment-name }}
         with:
-          step: delete-env
-          token: ${{ secrets.REPO_ACCESS_TOKEN }}
-          env: ${{ matrix.deployment-name }}
+          # Repo-level PAT: deleting an environment needs administration write,
+          # which the default GITHUB_TOKEN does not have.
+          github-token: ${{ secrets.REPO_ACCESS_TOKEN }}
+          script: |
+            const owner = context.repo.owner
+            const repo = context.repo.repo
+            const environment = process.env.ENVIRONMENT
+
+            // Deleting a deployment is only allowed for inactive deployments when
+            // the repository has more than one, so mark every deployment of this
+            // environment inactive first (same sequence as bobheadxi/deployments
+            // delete-env).
+            const deployments = await github.paginate(github.rest.repos.listDeployments, {
+              owner,
+              repo,
+              environment,
+              per_page: 100,
+            })
+
+            for (const deployment of deployments) {
+              const { data: statuses } = await github.rest.repos.listDeploymentStatuses({
+                owner,
+                repo,
+                deployment_id: deployment.id,
+                per_page: 1,
+              })
+              // Skip deployments whose latest status is already inactive: another
+              // status would only add noise (and deployments have a status limit).
+              if (statuses[0]?.state !== 'inactive') {
+                await github.rest.repos.createDeploymentStatus({
+                  owner,
+                  repo,
+                  deployment_id: deployment.id,
+                  state: 'inactive',
+                })
+              }
+              await github.rest.repos.deleteDeployment({
+                owner,
+                repo,
+                deployment_id: deployment.id,
+              })
+              console.log(`deleted deployment ${deployment.id} of "${environment}"`)
+            }
+
+            await github.rest.repos.deleteAnEnvironment({ owner, repo, environment_name: environment })
+            console.log(`deleted environment "${environment}" (${deployments.length} deployments)`)
 
       - name: Find former PR number based on deployment name
         id: pr-number
